@@ -26,6 +26,7 @@ import './App.css'
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
 const POR_PAGINA = 8
+const KIT_CON_GALERIA = 41 // public/fotos/kit*.webp son capturas del Full Kit original
 
 const FILTROS_PROYECTOS = {
   Todos: () => true,
@@ -491,14 +492,16 @@ export default function App({ botonModo }) {
               </div>
               <Foto producto={kit} />
             </Entrada>
-            <Carousel label="Paneles del Full Kit" gap={3} hasSnap>
-              {GALERIA_KIT.map((nombre, i) => (
-                <figure key={nombre}>
-                  <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
-                  <figcaption>{nombre}</figcaption>
-                </figure>
-              ))}
-            </Carousel>
+            {kit.id === KIT_CON_GALERIA && (
+              <Carousel label="Paneles del Full Kit" gap={3} hasSnap>
+                {GALERIA_KIT.map((nombre, i) => (
+                  <figure key={nombre}>
+                    <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
+                    <figcaption>{nombre}</figcaption>
+                  </figure>
+                ))}
+              </Carousel>
+            )}
           </section>
         ))}
 
