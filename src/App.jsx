@@ -1,190 +1,310 @@
 import { useEffect, useState } from 'react'
-import { BENEFICIOS, DISCORD, GALERIA_KIT, PASOS, REDES, ROBLOX, SERVICIOS } from './contenido.js'
+import { Check, ExternalLink, Search, ShoppingBag, Star } from 'lucide-react'
+import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
+import IconoRed from './IconoRed.jsx'
+import { ICONO_CATEGORIA, REDES } from './iconos.js'
 import { CATEGORIAS, MAPAS, SISTEMAS, supabase, textoPrecio, urlImagen } from './supabase.js'
+import Ventana from './Ventana.jsx'
 import './App.css'
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
+const POR_PAGINA = 12
 
-function Compra({ producto }) {
-  return (
-    <div className="compra">
-      <strong className="precio">{textoPrecio(producto.precio)}</strong>
-      <a className="boton secundario" href={producto.roblox_url ?? ROBLOX} {...externo}>
-        Ver servidor<span className="oculto"> de {producto.nombre}</span>
-      </a>
-      <a className="boton" href={DISCORD} {...externo}>
-        {producto.precio == null ? 'Cotizar' : 'Comprar'}
-        <span className="oculto"> {producto.nombre} por Discord</span>
-      </a>
-    </div>
+const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+function Foto({ producto }) {
+  const Icono = ICONO_CATEGORIA[producto.categoria]
+  return producto.imagen ? (
+    <img className="foto" src={urlImagen(producto.imagen)} alt="" loading="lazy" />
+  ) : (
+    <span className="foto">
+      <Icono />
+    </span>
   )
 }
 
-function Tarjeta({ producto }) {
-  const lista = (funciones) => (
-    <ul className="funciones">
-      {funciones.map((f) => (
-        <li key={f}>{f}</li>
+function Lista({ puntos }) {
+  return (
+    <ul className="puntos">
+      {puntos.map((p) => (
+        <li key={p}>
+          <Check />
+          {p}
+        </li>
       ))}
     </ul>
   )
-  const extra = producto.funciones.slice(4)
+}
+
+function Tarjetas({ productos, onAbrir }) {
   return (
-    <li className="tarjeta">
-      {producto.imagen && <img src={urlImagen(producto.imagen)} alt="" loading="lazy" />}
-      <div className="etiquetas">
-        <span>{CATEGORIAS[producto.categoria]}</span>
-        {producto.destacado && <span className="popular">Popular</span>}
-      </div>
-      <h3>{producto.nombre}</h3>
-      <p>{producto.descripcion}</p>
-      {lista(producto.funciones.slice(0, 4))}
-      {extra.length > 0 && (
-        <details>
-          <summary>+{extra.length} funciones más</summary>
-          {lista(extra)}
-        </details>
-      )}
-      <Compra producto={producto} />
-    </li>
+    <ul className="tarjetas">
+      {productos.map((p) => {
+        const Icono = ICONO_CATEGORIA[p.categoria]
+        return (
+          <li key={p.id}>
+            <button className="tarjeta" onClick={() => onAbrir({ producto: p })}>
+              <Foto producto={p} />
+              {p.destacado && (
+                <span className="popular">
+                  <Star /> Popular
+                </span>
+              )}
+              <strong>{p.nombre}</strong>
+              <span className="pie">
+                <span className="categoria">
+                  <Icono /> {CATEGORIAS[p.categoria]}
+                </span>
+                <span className="precio">{textoPrecio(p.precio)}</span>
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-function Catalogo({ productos, categorias }) {
+function Sistemas({ productos, onAbrir }) {
   const [categoria, setCategoria] = useState('')
   const [busqueda, setBusqueda] = useState('')
-  const normal = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const [todos, setTodos] = useState(false)
   const visibles = productos.filter(
     (p) =>
-      (categoria ? p.categoria === categoria : p.categoria in categorias) &&
-      normal(p.nombre).includes(normal(busqueda.trim())),
+      (!categoria || p.categoria === categoria) &&
+      sinTildes(p.nombre).includes(sinTildes(busqueda.trim())),
   )
   return (
     <>
       <div className="filtros">
-        {[['', 'Todos'], ...Object.entries(categorias)].map(([clave, texto]) => (
-          <button
-            key={clave}
-            className="secundario"
-            aria-pressed={categoria === clave}
-            onClick={() => setCategoria(clave)}
-          >
-            {texto}
-          </button>
-        ))}
-        <input
-          type="search"
-          aria-label="Buscar por nombre"
-          placeholder="Buscar…"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
+        <label className="buscador">
+          <Search />
+          <input
+            type="search"
+            aria-label="Buscar sistema"
+            placeholder="Buscar sistema"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </label>
+        {[['', 'Todos'], ...Object.entries(SISTEMAS)].map(([clave, texto]) => {
+          const Icono = ICONO_CATEGORIA[clave]
+          return (
+            <button
+              key={clave}
+              className="filtro"
+              aria-pressed={categoria === clave}
+              onClick={() => setCategoria(clave)}
+            >
+              {Icono && <Icono />} {texto}
+            </button>
+          )
+        })}
       </div>
-      {visibles.length === 0 && <p role="status">No se encontraron productos.</p>}
-      <ul className="tarjetas">
-        {visibles.map((p) => (
-          <Tarjeta key={p.id} producto={p} />
-        ))}
-      </ul>
+      {visibles.length === 0 && (
+        <p role="status">No hay sistemas con esa búsqueda. Prueba otro nombre o categoría.</p>
+      )}
+      <Tarjetas productos={todos ? visibles : visibles.slice(0, POR_PAGINA)} onAbrir={onAbrir} />
+      {!todos && visibles.length > POR_PAGINA && (
+        <button className="boton secundario centrado" onClick={() => setTodos(true)}>
+          Ver los {visibles.length} sistemas
+        </button>
+      )}
     </>
   )
 }
 
-function Kit({ producto }) {
+function Compra({ producto, redes }) {
+  const servidor = producto.roblox_url ?? redes.roblox
   return (
-    <div className="kit">
-      {producto.imagen && <img src={urlImagen(producto.imagen)} alt="" loading="lazy" />}
-      <div>
-        <h3>{producto.nombre}</h3>
-        <p>{producto.descripcion}</p>
-        <ul className="funciones">
-          {producto.funciones.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-        <Compra producto={producto} />
-      </div>
+    <div className="compra">
+      <span className="precio">{textoPrecio(producto.precio)}</span>
+      {servidor && (
+        <a className="boton secundario" href={servidor} {...externo}>
+          <IconoRed tipo="roblox" /> Ver servidor
+        </a>
+      )}
+      {redes.discord && (
+        <a className="boton" href={redes.discord} {...externo}>
+          <ShoppingBag /> {producto.precio == null ? 'Cotizar' : 'Comprar'} por Discord
+        </a>
+      )}
     </div>
   )
 }
 
-export default function App() {
-  const [productos, setProductos] = useState(null)
-  const [error, setError] = useState(false)
+function DetalleProducto({ producto, autor, redes, onAbrir }) {
+  return (
+    <>
+      <Foto producto={producto} />
+      <div className="detalle">
+        <h2>{producto.nombre}</h2>
+        {autor && (
+          <button className="autor" onClick={() => onAbrir({ dev: autor })}>
+            <Avatar dev={autor} /> Creado por {autor.nombre}
+          </button>
+        )}
+        <p>{producto.descripcion}</p>
+        <Lista puntos={producto.funciones} />
+        <Compra producto={producto} redes={redes} />
+      </div>
+    </>
+  )
+}
 
-  useEffect(() => {
+function Avatar({ dev }) {
+  return dev.imagen ? (
+    <img className="avatar" src={urlImagen(dev.imagen)} alt="" loading="lazy" />
+  ) : (
+    <span className="avatar" aria-hidden="true">
+      {dev.nombre[0]}
+    </span>
+  )
+}
+
+function PerfilDev({ dev, productos, onAbrir }) {
+  return (
+    <div className="detalle">
+      <div className="perfil">
+        <Avatar dev={dev} />
+        <div>
+          <h2>{dev.nombre}</h2>
+          <p>{dev.rol}</p>
+        </div>
+      </div>
+      <p>{dev.descripcion}</p>
+      {dev.enlace && (
+        <a className="boton secundario" href={dev.enlace} {...externo}>
+          <ExternalLink /> Contactar a {dev.nombre}
+        </a>
+      )}
+      {productos.length > 0 && (
+        <>
+          <h3>Sus productos</h3>
+          <Tarjetas productos={productos} onAbrir={onAbrir} />
+        </>
+      )}
+    </div>
+  )
+}
+
+async function cargarTienda() {
+  const [productos, equipo, redes] = await Promise.all([
     supabase
       .from('productos')
-      .select('id, nombre, categoria, descripcion, funciones, precio, destacado, roblox_url, imagen')
+      .select(
+        'id, nombre, categoria, descripcion, funciones, precio, destacado, roblox_url, imagen, desarrollador_id',
+      )
       .eq('publicado', true)
       .order('creado', { ascending: false })
-      .order('id')
-      .then(({ data, error }) => {
-        if (error) console.error(error)
-        setError(Boolean(error))
-        setProductos(data)
-      })
+      .order('id'),
+    supabase.from('desarrolladores').select().order('id'),
+    supabase.from('redes').select(),
+  ])
+  const error = productos.error ?? equipo.error ?? redes.error
+  if (error) throw error
+  return {
+    productos: productos.data,
+    equipo: equipo.data,
+    redes: Object.fromEntries(redes.data.map((r) => [r.tipo, r.url])),
+  }
+}
+
+export default function App() {
+  const [datos, setDatos] = useState(null)
+  const [error, setError] = useState(false)
+  const [abierto, setAbierto] = useState(null) // { producto } o { dev }
+
+  useEffect(() => {
+    cargarTienda().then(setDatos, (e) => {
+      console.error(e)
+      setError(true)
+    })
   }, [])
 
-  const estado = error ? (
-    <p role="alert">No se pudieron cargar los productos. Intenta de nuevo más tarde.</p>
-  ) : (
-    !productos && <p role="status">Cargando…</p>
-  )
+  const { productos = [], equipo = [], redes = {} } = datos ?? {}
+  const kits = productos.filter((p) => p.categoria === 'kit')
+  const enlaces = Object.keys(REDES).filter((tipo) => redes[tipo])
 
   return (
     <>
       <header>
         <a className="marca" href="#inicio">
-          <span aria-hidden="true">&lt;/&gt;</span> Decadencia Studio
+          <span className="ecualizador" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          Decadencia Studio
         </a>
         <nav aria-label="Principal">
           <a href="#sistemas">Sistemas</a>
-          <a href="#fullkit">Full Kit</a>
           <a href="#mapas">Mapas</a>
           <a href="#servicios">Servicios</a>
+          {equipo.length > 0 && <a href="#equipo">Equipo</a>}
           <a href="#contacto">Contacto</a>
         </nav>
       </header>
 
       <main>
         <section id="inicio" className="portada">
-          <p className="antetitulo">Especialistas en servidores de discoteca en Roblox</p>
-          <h1>
-            Mapas, sistemas y <em>desarrollo a medida</em>
-          </h1>
-          <p>
-            Compra modelos de mapas para discotecas, sistemas por separado o contrátame como
-            programador para crear tu servidor completo.
-          </p>
-          <div className="acciones">
-            <a className="boton" href="#sistemas">
-              Ver sistemas
-            </a>
-            <a className="boton secundario" href="#mapas">
-              Ver mapas
-            </a>
+          <div className="luces" aria-hidden="true">
+            <i />
+            <i />
+            <i />
           </div>
+          <div>
+            <h1>Monta tu discoteca en Roblox</h1>
+            <p>
+              Sistemas, mapas y desarrollo a medida. Compra solo la pieza que te falta o encárganos
+              el servidor completo.
+            </p>
+            <div className="acciones">
+              <a className="boton" href="#sistemas">
+                <Search /> Ver sistemas
+              </a>
+              {redes.roblox && (
+                <a className="boton secundario" href={redes.roblox} {...externo}>
+                  <IconoRed tipo="roblox" /> Probar en Roblox
+                </a>
+              )}
+            </div>
+          </div>
+          <img src="./fotos/mapas.webp" width="1119" height="1200" alt="" />
         </section>
 
         <section id="sistemas">
-          <h2>Sistemas por separado</h2>
-          <p>
-            Scripts y sistemas independientes del mapa. Compra solo lo que necesites e intégralo en
-            tu modelo.
-          </p>
-          {estado || <Catalogo productos={productos} categorias={SISTEMAS} />}
+          <h2>Sistemas</h2>
+          <p>Scripts independientes del mapa. Toca uno para ver todo lo que incluye.</p>
+          {error ? (
+            <p role="alert">No se pudieron cargar los productos. Recarga la página en un momento.</p>
+          ) : !datos ? (
+            <p role="status">Cargando productos…</p>
+          ) : (
+            <Sistemas
+              productos={productos.filter((p) => p.categoria in SISTEMAS)}
+              onAbrir={setAbierto}
+            />
+          )}
         </section>
 
-        <section id="fullkit">
-          <h2>Full Kit</h2>
-          <p>
-            Todo lo que necesita un servidor profesional en un solo paquete: interfaz moderna,
-            paneles y sistemas integrados.
-          </p>
-          {estado ||
-            productos.filter((p) => p.categoria === 'kit').map((p) => <Kit key={p.id} producto={p} />)}
-          <ul className="galeria">
+        {kits.map((kit) => (
+          <section key={kit.id} className="kit">
+            <div>
+              <h2>{kit.nombre}</h2>
+              <p>{kit.descripcion}</p>
+              <div className="compra">
+                <span className="precio">{textoPrecio(kit.precio)}</span>
+                <button className="boton oscuro" onClick={() => setAbierto({ producto: kit })}>
+                  Ver qué incluye
+                </button>
+              </div>
+            </div>
+            <Foto producto={kit} />
+          </section>
+        ))}
+        {kits.length > 0 && (
+          <ul className="galeria" aria-label="Paneles del Full Kit" tabIndex="0">
             {GALERIA_KIT.map((nombre, i) => (
               <li key={nombre}>
                 <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
@@ -192,73 +312,72 @@ export default function App() {
               </li>
             ))}
           </ul>
-        </section>
+        )}
 
         <section id="mapas">
-          <h2>Mapas listos para tu servidor</h2>
-          <div className="kit">
-            <img src="./fotos/mapas.webp" alt="" loading="lazy" />
-            <div>
-              <h3>Se hacen mapas a medida</h3>
-              <p>
-                <strong className="precio">$50 a $180 USD</strong>
-              </p>
-              <p>
-                Los modelos incluyen solo el mapa. Los sistemas (economía, DJ, luces, etc.) se
-                compran por separado o con mis servicios de desarrollo.
-              </p>
-            </div>
-          </div>
-          {estado || <Catalogo productos={productos} categorias={MAPAS} />}
+          <h2>Mapas</h2>
+          <p>
+            Incluyen solo la construcción; los sistemas se compran por separado. También hacemos
+            mapas a medida desde $50 hasta $180 USD.
+          </p>
+          <Tarjetas productos={productos.filter((p) => p.categoria in MAPAS)} onAbrir={setAbierto} />
         </section>
 
         <section id="servicios">
-          <h2>Contrátame como desarrollador</h2>
-          <p>Te ayudo a crear, mejorar o completar tu servidor de discoteca en Roblox.</p>
-          <ul className="tarjetas">
+          <h2>Servicios</h2>
+          <p>Si no encuentras lo que buscas en el catálogo, lo desarrollamos para ti.</p>
+          <ul className="servicios">
             {SERVICIOS.map((s) => (
-              <li key={s.nombre} className="tarjeta">
-                <h3>{s.nombre}</h3>
-                <p>{s.texto}</p>
-                <ul className="funciones">
-                  {s.puntos.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                <a className="boton secundario" href={DISCORD} {...externo}>
-                  Solicitar cotización
-                  <span className="oculto"> de {s.nombre}</span>
-                </a>
+              <li key={s.nombre}>
+                <s.icono />
+                <div>
+                  <h3>{s.nombre}</h3>
+                  <p>{s.texto}</p>
+                </div>
+                <Lista puntos={s.puntos} />
               </li>
             ))}
           </ul>
-          <h3>¿Cómo trabajo?</h3>
-          <ol className="bloques">
+          <ol className="pasos">
             {PASOS.map(([titulo, texto]) => (
               <li key={titulo}>
-                <strong>{titulo}</strong>
+                <h3>{titulo}</h3>
                 <p>{texto}</p>
               </li>
             ))}
           </ol>
-          <h3>¿Por qué Decadencia Studio?</h3>
-          <ul className="bloques">
-            {BENEFICIOS.map(([titulo, texto]) => (
-              <li key={titulo}>
-                <strong>{titulo}</strong>
-                <p>{texto}</p>
-              </li>
-            ))}
-          </ul>
         </section>
 
+        {equipo.length > 0 && (
+          <section id="equipo">
+            <h2>Equipo</h2>
+            <p>Los desarrolladores detrás de cada sistema.</p>
+            <ul className="equipo">
+              {equipo.map((dev) => (
+                <li key={dev.id}>
+                  <button onClick={() => setAbierto({ dev })}>
+                    <Avatar dev={dev} />
+                    <strong>{dev.nombre}</strong>
+                    <span>{dev.rol}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section id="contacto">
-          <h2>¿Listo para empezar?</h2>
-          <p>Escríbenos por Discord o redes sociales. Respondemos en menos de 24 horas.</p>
+          <h2>Hablemos de tu servidor</h2>
+          <p>Respondemos en menos de 24 horas.</p>
           <div className="acciones">
-            {REDES.map(([nombre, url], i) => (
-              <a key={nombre} className={i ? 'boton secundario' : 'boton'} href={url} {...externo}>
-                {nombre}
+            {enlaces.map((tipo) => (
+              <a
+                key={tipo}
+                className={tipo === 'discord' ? 'boton' : 'boton secundario'}
+                href={redes[tipo]}
+                {...externo}
+              >
+                <IconoRed tipo={tipo} /> {REDES[tipo].nombre}
               </a>
             ))}
           </div>
@@ -266,6 +385,37 @@ export default function App() {
       </main>
 
       <footer>© 2026 Decadencia Studio. Todos los derechos reservados.</footer>
+
+      {abierto?.producto && (
+        <Ventana
+          key={`p${abierto.producto.id}`}
+          className="ventana-producto"
+          titulo={abierto.producto.nombre}
+          closedby="any"
+          onCerrar={() => setAbierto(null)}
+        >
+          <DetalleProducto
+            producto={abierto.producto}
+            autor={equipo.find((d) => d.id === abierto.producto.desarrollador_id)}
+            redes={redes}
+            onAbrir={setAbierto}
+          />
+        </Ventana>
+      )}
+      {abierto?.dev && (
+        <Ventana
+          key={`d${abierto.dev.id}`}
+          titulo={abierto.dev.nombre}
+          closedby="any"
+          onCerrar={() => setAbierto(null)}
+        >
+          <PerfilDev
+            dev={abierto.dev}
+            productos={productos.filter((p) => p.desarrollador_id === abierto.dev.id)}
+            onAbrir={setAbierto}
+          />
+        </Ventana>
+      )}
     </>
   )
 }
