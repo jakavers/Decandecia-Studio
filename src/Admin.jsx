@@ -5,6 +5,7 @@ import {
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
 import { archivos, CATEGORIAS, imagenes, supabase, textoPrecio, urlImagen } from './supabase.js'
+import { normalizarTiktok } from './tiktok.js'
 import Ventana from './Ventana.jsx'
 import './Admin.css'
 
@@ -235,7 +236,7 @@ function Coleccion({
     const datos = new FormData(e.currentTarget)
     const anterior = editando.id ? editando : null
     const bien = await ejecutar(
-      () => guardarFila(tabla, leer(datos), datos, anterior),
+      async () => guardarFila(tabla, await leer(datos), datos, anterior),
       `${texto(datos, 'nombre')}: guardado`,
     )
     if (bien) setEditando(null)
@@ -383,13 +384,14 @@ function Productos({ productos, equipo, ...comunes }) {
         tabla="productos"
         filas={productos}
         vacio="Todavía no hay productos. Crea el primero con el botón de arriba."
-        leer={(datos) => ({
+        leer={async (datos) => ({
           nombre: texto(datos, 'nombre'),
           categoria: datos.get('categoria'),
           descripcion: texto(datos, 'descripcion'),
           funciones: datos.get('funciones').split('\n').map((f) => f.trim()).filter(Boolean),
           precio: datos.get('precio') || null,
           roblox_url: texto(datos, 'roblox_url') || null,
+          tiktok_url: await normalizarTiktok(texto(datos, 'tiktok_url')),
           desarrollador_id: datos.get('desarrollador_id') || null,
           destacado: datos.has('destacado'),
           publicado: datos.has('publicado'),
@@ -501,6 +503,18 @@ function CamposProducto({ fila, equipo }) {
           pattern="https://www\.roblox\.com/.*"
           title="Debe empezar por https://www.roblox.com/"
           defaultValue={fila.roblox_url}
+        />
+      </label>
+      <label className="ancho">
+        Video de TikTok
+        <small>Pega el enlace del video. Se verá dentro del producto en la tienda. Es opcional.</small>
+        <input
+          name="tiktok_url"
+          type="url"
+          placeholder="https://www.tiktok.com/@usuario/video/…"
+          pattern="https://([a-z]+\.)?tiktok\.com/.+"
+          title="Debe ser un enlace de TikTok que empiece por https://"
+          defaultValue={fila.tiktok_url}
         />
       </label>
       <label className="ancho">

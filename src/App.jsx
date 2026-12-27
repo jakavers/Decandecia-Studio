@@ -4,6 +4,7 @@ import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
 import { CATEGORIAS, MAPAS, SISTEMAS, supabase, textoPrecio, urlImagen } from './supabase.js'
+import { urlReproductor } from './tiktok.js'
 import Ventana from './Ventana.jsx'
 import './App.css'
 
@@ -134,19 +135,30 @@ function Compra({ producto, redes }) {
 }
 
 function DetalleProducto({ producto, autor, redes, onAbrir }) {
+  const video = producto.tiktok_url && urlReproductor(producto.tiktok_url)
   return (
     <>
       <Foto producto={producto} />
-      <div className="detalle">
-        <h2>{producto.nombre}</h2>
-        {autor && (
-          <button className="autor" onClick={() => onAbrir({ dev: autor })}>
-            <Avatar dev={autor} /> Creado por {autor.nombre}
-          </button>
+      <div className="cuerpo">
+        <div className="detalle">
+          <h2>{producto.nombre}</h2>
+          {autor && (
+            <button className="autor" onClick={() => onAbrir({ dev: autor })}>
+              <Avatar dev={autor} /> Creado por {autor.nombre}
+            </button>
+          )}
+          <p>{producto.descripcion}</p>
+          <Lista puntos={producto.funciones} />
+          <Compra producto={producto} redes={redes} />
+        </div>
+        {video && (
+          <iframe
+            className="tiktok"
+            src={video}
+            title={`Video de TikTok de ${producto.nombre}`}
+            allow="fullscreen; encrypted-media; picture-in-picture"
+          />
         )}
-        <p>{producto.descripcion}</p>
-        <Lista puntos={producto.funciones} />
-        <Compra producto={producto} redes={redes} />
       </div>
     </>
   )
@@ -193,7 +205,7 @@ async function cargarTienda() {
     supabase
       .from('productos')
       .select(
-        'id, nombre, categoria, descripcion, funciones, precio, destacado, roblox_url, imagen, desarrollador_id',
+        'id, nombre, categoria, descripcion, funciones, precio, destacado, roblox_url, tiktok_url, imagen, desarrollador_id',
       )
       .eq('publicado', true)
       .order('creado', { ascending: false })
