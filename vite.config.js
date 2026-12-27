@@ -5,4 +5,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './', // rutas relativas: sirve en /Decandecia-Studio/ y en un dominio propio
   plugins: [react()],
+  build: { outDir: 'docs' }, // GitHub Pages publica la carpeta docs de main
 })
