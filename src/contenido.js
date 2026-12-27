@@ -1,5 +1,3 @@
-import { Blocks, Code, Gauge, Lightbulb, Palette, Server } from 'lucide-react'
-
 export const GALERIA_KIT = [
   'Música',
   'Bailes',
@@ -14,40 +12,30 @@ export const GALERIA_KIT = [
 
 export const SERVICIOS = [
   {
-    icono: Server,
-    nombre: 'Servidor completo',
-    texto: 'Creamos tu discoteca entera, lista para publicar.',
-    puntos: ['Mapa personalizado o de catálogo', 'Sistemas de DJ, luces y economía', 'Interfaz con tu marca', 'Optimización y anti-exploit'],
+    imagen: 'sistemas',
+    nombre: 'Sistemas personalizados para Roblox',
+    texto:
+      'Scripts a medida en Luau: bailes, luces, economía, Game Passes y más. También conectamos los sistemas que ya tienes para que funcionen juntos.',
+    puntos: ['Código limpio y documentado', 'Anti-exploit incluido', 'Configuración de DataStore', 'Soporte post-entrega'],
   },
   {
-    icono: Code,
-    nombre: 'Programación de scripts',
-    texto: 'Scripts a medida en Luau: bailes, luces, economía, Game Passes y más.',
-    puntos: ['Código limpio y documentado', 'Anti-exploit incluido', 'Integración con tu mapa', 'Soporte post-entrega'],
+    imagen: 'mapas',
+    nombre: 'Diseño y construcción de mapas',
+    texto: 'Discotecas, eventos y estudios de catálogo, o un mapa hecho desde cero con tu estilo y tus referencias.',
+    puntos: ['Mapa personalizado o de catálogo', 'Revisiones incluidas', 'Optimización de partes', 'Entrega por acuerdo'],
   },
   {
-    icono: Blocks,
-    nombre: 'Integración de sistemas',
-    texto: '¿Ya tienes el mapa y los sistemas? Los conectamos para que funcionen juntos.',
-    puntos: ['Conexión mapa + scripts', 'Configuración de DataStore', 'Pruebas y corrección de bugs', 'Entrega funcional'],
-  },
-  {
-    icono: Palette,
-    nombre: 'Diseño de interfaz',
-    texto: 'Menús, tienda, panel de DJ, HUD y pantallas de carga con estilo nocturno.',
+    imagen: 'interfaces',
+    nombre: 'Diseño de interfaces UI/UX',
+    texto: 'Menús, tienda, panel de DJ, HUD y pantallas de carga con estilo nocturno y profesional.',
     puntos: ['Diseño moderno', 'Animaciones fluidas', 'Adaptado a tu marca', 'Responsive en Roblox'],
   },
   {
-    icono: Gauge,
-    nombre: 'Optimización de servidor',
-    texto: 'Menos lag y mejores FPS para tus jugadores.',
-    puntos: ['Análisis de rendimiento', 'Reducción de lag', 'Optimización de partes', 'Informe detallado'],
-  },
-  {
-    icono: Lightbulb,
-    nombre: 'Consultoría de proyecto',
-    texto: 'Te ayudamos a elegir mapa y sistemas, y a monetizar tu servidor.',
-    puntos: ['Sesión por Discord', 'Plan de desarrollo', 'Recomendaciones de monetización', 'Estimación de costos'],
+    imagen: 'integral',
+    nombre: 'Desarrollo integral de experiencias',
+    texto:
+      'Tu servidor completo, listo para publicar: mapa, sistemas, scripts e interfaz. Con asesoría para elegir qué necesitas y cómo monetizarlo.',
+    puntos: ['Sistemas de DJ, luces y economía', 'Análisis de rendimiento y menos lag', 'Plan de desarrollo y costos', 'Consultoría por Discord'],
   },
 ]
 

@@ -15,15 +15,38 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { ArrowDown, Check, ExternalLink, Search, SearchX, ShoppingBag, X } from 'lucide-react'
 import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
+import Entrada from './Entrada.jsx'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
-import { Emblema, Marca, Monograma } from './Logo.jsx'
+import { Marca, Monograma } from './Logo.jsx'
+import Portada3D from './Portada3D.jsx'
 import { CATEGORIAS, MAPAS, SISTEMAS, supabase, textoPrecio, urlImagen } from './supabase.js'
 import { urlReproductor } from './tiktok.js'
 import './App.css'
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
-const POR_PAGINA = 12
+const POR_PAGINA = 8
+
+const FILTROS_PROYECTOS = {
+  Todos: () => true,
+  Sistemas: (p) => p.categoria in SISTEMAS && p.categoria !== 'ui',
+  Mapas: (p) => p.categoria in MAPAS,
+  Interfaces: (p) => p.categoria === 'ui' || p.categoria === 'kit',
+}
+
+const nombreRed = (url) => {
+  const sitio = new URL(url).hostname
+  return Object.keys(REDES).find((tipo) => tipo !== 'x' && sitio.includes(tipo))
+}
+
+// Pasa la posición del puntero al CSS para que la luz lo siga en los elementos .luz.
+function seguirLuz(e) {
+  const caja = e.target.closest?.('.luz')
+  if (!caja) return
+  const { left, top } = caja.getBoundingClientRect()
+  caja.style.setProperty('--x', `${e.clientX - left}px`)
+  caja.style.setProperty('--y', `${e.clientY - top}px`)
+}
 
 const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -56,26 +79,33 @@ function Tarjetas({ productos, onAbrir }) {
       {productos.map((p) => {
         const Icono = ICONO_CATEGORIA[p.categoria]
         return (
-          <li key={p.id}>
+          <Entrada como="li" key={p.id}>
             <ClickableCard
-              className="tarjeta"
-              label={`${p.nombre}, ${textoPrecio(p.precio)}`}
+              className="tarjeta luz"
+              label={`Ver detalles de ${p.nombre}`}
               padding={0}
               height="100%"
               onClick={() => onAbrir({ producto: p })}
             >
-              <Foto producto={p} />
               <div className="ficha">
-                <Text weight="semibold">{p.nombre}</Text>
-                <div className="pie">
+                <div className="marco">
+                  <Foto producto={p} />
+                </div>
+                <div className="datos">
                   <Text type="supporting" color="secondary">
                     <span className="categoria">
                       <Icono /> {CATEGORIAS[p.categoria]}
                     </span>
                   </Text>
-                  <Text weight="bold" color="accent">
-                    {textoPrecio(p.precio)}
+                  <h3>{p.nombre}</h3>
+                  <Text as="p" color="secondary" maxLines={2} hasTruncateTooltip={false}>
+                    {p.descripcion}
                   </Text>
+                  <Lista puntos={p.funciones.slice(0, 3)} />
+                  <div className="pie">
+                    <strong>{textoPrecio(p.precio)}</strong>
+                    <span className="ver">Ver detalles</span>
+                  </div>
                 </div>
               </div>
               {p.destacado && (
@@ -84,10 +114,61 @@ function Tarjetas({ productos, onAbrir }) {
                 </span>
               )}
             </ClickableCard>
-          </li>
+          </Entrada>
         )
       })}
     </ul>
+  )
+}
+
+function Proyectos({ productos, onAbrir }) {
+  const [filtro, setFiltro] = useState('Todos')
+  const [todos, setTodos] = useState(false)
+  // Primero lo destacado y, dentro de cada grupo, lo más reciente.
+  const visibles = productos
+    .filter((p) => p.imagen && FILTROS_PROYECTOS[filtro](p))
+    .sort((a, b) => b.destacado - a.destacado || b.id - a.id)
+  return (
+    <>
+      <div className="filtros">
+        {Object.keys(FILTROS_PROYECTOS).map((nombre) => (
+          <ToggleButton
+            key={nombre}
+            size="lg"
+            label={nombre}
+            isPressed={filtro === nombre}
+            onPressedChange={() => {
+              setFiltro(nombre)
+              setTodos(false)
+            }}
+          />
+        ))}
+      </div>
+      <ul className="proyectos">
+        {(todos ? visibles : visibles.slice(0, 9)).map((p) => (
+          <Entrada como="li" key={`${filtro}${p.id}`}>
+            <button className="proyecto luz" onClick={() => onAbrir({ producto: p })}>
+              <img src={urlImagen(p.imagen)} alt="" loading="lazy" />
+              <span className="pie-proyecto">
+                <span>{CATEGORIAS[p.categoria]}</span>
+                <strong>{p.nombre}</strong>
+                <span className="resumen">{p.descripcion}</span>
+              </span>
+            </button>
+          </Entrada>
+        ))}
+      </ul>
+      {!todos && visibles.length > 9 && (
+        <div className="centrado">
+          <Button
+            size="lg"
+            label={`Ver los ${visibles.length} proyectos`}
+            icon={<ArrowDown />}
+            onClick={() => setTodos(true)}
+          />
+        </div>
+      )}
+    </>
   )
 }
 
@@ -220,6 +301,31 @@ const fotoDev = (dev) => (dev.imagen ? urlImagen(dev.imagen) : undefined)
 
 const Foto24 = ({ dev }) => <Avatar src={fotoDev(dev)} name={dev.nombre} size={24} tooltip={false} />
 
+function EnlaceDev({ url }) {
+  const tipo = nombreRed(url)
+  return (
+    <Button
+      variant="ghost"
+      label={tipo ? REDES[tipo].nombre : 'Contacto'}
+      icon={tipo ? <IconoRed tipo={tipo} /> : <ExternalLink />}
+      href={url}
+      {...externo}
+    />
+  )
+}
+
+function Especialidades({ dev }) {
+  return (
+    dev.especialidades.length > 0 && (
+      <ul className="especialidades" aria-label="Especialidades">
+        {dev.especialidades.map((e) => (
+          <li key={e}>{e}</li>
+        ))}
+      </ul>
+    )
+  )
+}
+
 function PerfilDev({ dev, productos, onAbrir }) {
   return (
     <div className="detalle">
@@ -233,6 +339,7 @@ function PerfilDev({ dev, productos, onAbrir }) {
       <Text as="p" color="secondary">
         {dev.descripcion}
       </Text>
+      <Especialidades dev={dev} />
       {dev.enlace && (
         <div className="acciones">
           <Button
@@ -290,7 +397,6 @@ export default function App({ botonModo }) {
 
   const { productos = [], equipo = [], redes = {} } = datos ?? {}
   const kits = productos.filter((p) => p.categoria === 'kit')
-  const portadas = productos.filter((p) => p.imagen && p.categoria in SISTEMAS).slice(0, 14)
   const enlaces = Object.keys(REDES).filter((tipo) => redes[tipo])
 
   return (
@@ -300,8 +406,8 @@ export default function App({ botonModo }) {
           <Marca />
         </a>
         <nav aria-label="Principal">
+          <a href="#proyectos">Proyectos</a>
           <a href="#sistemas">Sistemas</a>
-          <a href="#mapas">Mapas</a>
           <a href="#servicios">Servicios</a>
           {equipo.length > 0 && <a href="#equipo">Equipo</a>}
           <a href="#contacto">Contacto</a>
@@ -309,43 +415,37 @@ export default function App({ botonModo }) {
         {botonModo}
       </header>
 
-      <main>
+      <main onPointerMove={seguirLuz}>
         <section id="inicio" className="portada">
           <div className="mensaje">
-            <h1>Monta tu discoteca en Roblox</h1>
+            <span className="etiqueta">ROBLOX DEVELOPMENT STUDIO</span>
+            <h1>Creamos experiencias que van más allá del juego.</h1>
             <Text as="p" type="large" weight="normal" color="secondary">
-              Sistemas, mapas y desarrollo a medida. Compra solo la pieza que te falta o encárganos
-              el servidor completo.
+              Sistemas, mapas y desarrollo personalizado para Roblox. Desde una pieza individual
+              hasta una experiencia completa.
             </Text>
             <div className="acciones">
-              <Button variant="primary" size="lg" label="Ver sistemas" href="#sistemas" />
-              {redes.roblox && (
-                <Button
-                  size="lg"
-                  label="Probar en Roblox"
-                  icon={<IconoRed tipo="roblox" />}
-                  href={redes.roblox}
-                  {...externo}
-                />
-              )}
+              <Button variant="primary" size="lg" label="Explorar proyectos" href="#proyectos" />
+              <Button
+                size="lg"
+                label="Conocer el estudio"
+                href={equipo.length > 0 ? '#equipo' : '#servicios'}
+              />
             </div>
           </div>
-          <Emblema />
+          <Portada3D />
         </section>
 
-        <div className="cinta" aria-hidden="true">
-          <div>
-            {[...portadas, ...portadas].map((p, i) => (
-              <img key={i} src={urlImagen(p.imagen)} alt="" />
-            ))}
-          </div>
-        </div>
-
-        <section id="sistemas">
-          <Heading level={2}>Sistemas</Heading>
-          <Text as="p" color="secondary">
-            Scripts independientes del mapa. Toca uno para ver todo lo que incluye.
-          </Text>
+        <section id="proyectos">
+          {/* Los enlaces antiguos a #mapas siguen llegando aquí. */}
+          <span id="mapas" />
+          <Entrada className="titulo">
+            <Heading level={2}>Proyectos</Heading>
+            <Text as="p" color="secondary">
+              Lo que ya hemos construido. Los mapas incluyen solo la construcción; también los
+              hacemos a medida desde $50 hasta $180 USD.
+            </Text>
+          </Entrada>
           {error ? (
             <Banner
               status="error"
@@ -359,6 +459,18 @@ export default function App({ botonModo }) {
               ))}
             </div>
           ) : (
+            <Proyectos productos={productos} onAbrir={setAbierto} />
+          )}
+        </section>
+
+        <section id="sistemas">
+          <Entrada className="titulo">
+            <Heading level={2}>Catálogo de sistemas</Heading>
+            <Text as="p" color="secondary">
+              Scripts independientes del mapa. Compra solo la pieza que te falta.
+            </Text>
+          </Entrada>
+          {datos && (
             <Sistemas
               productos={productos.filter((p) => p.categoria in SISTEMAS)}
               onAbrir={setAbierto}
@@ -368,7 +480,7 @@ export default function App({ botonModo }) {
 
         {kits.map((kit) => (
           <section key={kit.id} className="kit">
-            <div className="panel-kit">
+            <Entrada className="panel-kit">
               <div>
                 <Heading level={2} color="inherit">
                   {kit.nombre}
@@ -378,7 +490,7 @@ export default function App({ botonModo }) {
                 <button onClick={() => setAbierto({ producto: kit })}>Ver qué incluye</button>
               </div>
               <Foto producto={kit} />
-            </div>
+            </Entrada>
             <Carousel label="Paneles del Full Kit" gap={3} hasSnap>
               {GALERIA_KIT.map((nombre, i) => (
                 <figure key={nombre}>
@@ -390,81 +502,82 @@ export default function App({ botonModo }) {
           </section>
         ))}
 
-        <section id="mapas">
-          <Heading level={2}>Mapas</Heading>
-          <Text as="p" color="secondary">
-            Incluyen solo la construcción; los sistemas se compran por separado. También hacemos
-            mapas a medida desde $50 hasta $180 USD.
-          </Text>
-          <Tarjetas productos={productos.filter((p) => p.categoria in MAPAS)} onAbrir={setAbierto} />
-        </section>
-
         <section id="servicios">
-          <Heading level={2}>Servicios</Heading>
-          <Text as="p" color="secondary">
-            Si no encuentras lo que buscas en el catálogo, lo desarrollamos para ti.
-          </Text>
+          <Entrada className="titulo">
+            <Heading level={2}>Servicios</Heading>
+            <Text as="p" color="secondary">
+              Si no está en el catálogo, lo desarrollamos para ti.
+            </Text>
+          </Entrada>
           <ul className="servicios">
             {SERVICIOS.map((s) => (
-              <li key={s.nombre}>
-                <s.icono />
+              <Entrada como="li" key={s.nombre}>
+                <img src={`./fotos/3d/${s.imagen}.webp`} alt="" loading="lazy" />
                 <div>
                   <h3>{s.nombre}</h3>
                   <Text as="p" color="secondary">
                     {s.texto}
                   </Text>
+                  <Lista puntos={s.puntos} />
                 </div>
-                <Lista puntos={s.puntos} />
-              </li>
+              </Entrada>
             ))}
           </ul>
           <ol className="pasos">
             {PASOS.map(([titulo, texto]) => (
-              <li key={titulo}>
+              <Entrada como="li" key={titulo}>
                 <h3>{titulo}</h3>
                 <Text as="p" color="secondary">
                   {texto}
                 </Text>
-              </li>
+              </Entrada>
             ))}
           </ol>
         </section>
 
         {equipo.length > 0 && (
           <section id="equipo">
-            <Heading level={2}>Equipo</Heading>
-            <Text as="p" color="secondary">
-              Los desarrolladores detrás de cada sistema.
-            </Text>
+            <Entrada className="titulo">
+              <Heading level={2}>Equipo</Heading>
+              <Text as="p" color="secondary">
+                Los desarrolladores detrás de cada proyecto.
+              </Text>
+            </Entrada>
             <ul className="equipo">
               {equipo.map((dev) => (
-                <li key={dev.id}>
-                  <ClickableCard
-                    label={`Perfil de ${dev.nombre}`}
-                    padding={6}
-                    height="100%"
-                    onClick={() => setAbierto({ dev })}
-                  >
-                    <div className="integrante">
-                      <Avatar src={fotoDev(dev)} name={dev.nombre} size={128} tooltip={false} />
-                      <Text type="large" weight="semibold">
-                        {dev.nombre}
-                      </Text>
-                      <Text color="secondary">{dev.rol}</Text>
+                <Entrada como="li" key={dev.id}>
+                  <button className="retrato luz" onClick={() => setAbierto({ dev })}>
+                    {dev.imagen ? (
+                      <img src={urlImagen(dev.imagen)} alt="" loading="lazy" />
+                    ) : (
+                      <Monograma />
+                    )}
+                    <span className="oculto">Ver el perfil de {dev.nombre}</span>
+                  </button>
+                  <div className="integrante">
+                    <h3>{dev.nombre}</h3>
+                    <Text color="accent">{dev.rol}</Text>
+                    <Text as="p" color="secondary">
+                      {dev.descripcion}
+                    </Text>
+                    <Especialidades dev={dev} />
+                    <div className="acciones">
+                      <Button label="Ver perfil" onClick={() => setAbierto({ dev })} />
+                      {dev.enlace && <EnlaceDev url={dev.enlace} />}
                     </div>
-                  </ClickableCard>
-                </li>
+                  </div>
+                </Entrada>
               ))}
             </ul>
           </section>
         )}
 
-        <section id="contacto">
-          <div className="cierre">
-            <Monograma />
-            <Heading level={2}>Hablemos de tu servidor</Heading>
-            <Text as="p" color="secondary">
-              Respondemos en menos de 24 horas.
+        <section id="contacto" className="cierre">
+          <Entrada>
+            <h2>¿Tienes una idea? Hagámosla realidad.</h2>
+            <Text as="p" type="large" weight="normal" color="secondary">
+              Cuéntanos qué quieres construir y te enviamos una cotización. Respondemos en menos de
+              24 horas.
             </Text>
             <div className="acciones">
               {enlaces.map((tipo) => (
@@ -472,14 +585,14 @@ export default function App({ botonModo }) {
                   key={tipo}
                   size="lg"
                   variant={tipo === 'discord' ? 'primary' : 'secondary'}
-                  label={REDES[tipo].nombre}
+                  label={tipo === 'discord' ? 'Solicitar un proyecto por Discord' : REDES[tipo].nombre}
                   icon={<IconoRed tipo={tipo} />}
                   href={redes[tipo]}
                   {...externo}
                 />
               ))}
             </div>
-          </div>
+          </Entrada>
         </section>
       </main>
 

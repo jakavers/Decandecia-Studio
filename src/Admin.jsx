@@ -755,7 +755,7 @@ function Equipo({ equipo, productos, ...comunes }) {
             </span>
           ),
         },
-        { key: 'rol', header: 'Especialidad' },
+        { key: 'rol', header: 'Rol' },
         {
           key: 'productos',
           header: 'Productos',
@@ -766,6 +766,7 @@ function Equipo({ equipo, productos, ...comunes }) {
       leer={(datos) => ({
         nombre: leerNombre(datos),
         rol: texto(datos, 'rol'),
+        especialidades: texto(datos, 'especialidades').split(',').map((e) => e.trim()).filter(Boolean),
         descripcion: texto(datos, 'descripcion'),
         enlace: leerUrl(datos, 'enlace'),
       })}
@@ -779,12 +780,21 @@ function CamposDev({ fila, elegir }) {
     <>
       <Entrada label="Nombre" htmlName="nombre" inicial={fila.nombre} isRequired width="100%" />
       <Entrada
-        label="Especialidad"
+        label="Rol"
         htmlName="rol"
         placeholder="Programador, modelador…"
         inicial={fila.rol}
         width="100%"
       />
+      <div className="ancho">
+        <Entrada
+          label="Especialidades"
+          description="Sepáralas con comas: scripts, mapas, interfaces…"
+          htmlName="especialidades"
+          inicial={fila.especialidades?.join(', ')}
+          width="100%"
+        />
+      </div>
       <div className="ancho">
         <Parrafo
           label="Descripción"
