@@ -3,5 +3,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './', // rutas relativas: sirve en /Decandecia-Studio/ y en un dominio propio
   plugins: [react()],
 })
