@@ -13,7 +13,7 @@ import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
-import { ArrowDown, Check, ExternalLink, Search, SearchX, ShoppingBag, X } from 'lucide-react'
+import { ArrowDown, Check, ExternalLink, LogIn, Search, SearchX, ShoppingBag, X } from 'lucide-react'
 import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
 import Entrada from './Entrada.jsx'
 import IconoRed from './IconoRed.jsx'
@@ -413,7 +413,10 @@ export default function App({ botonModo }) {
           {equipo.length > 0 && <a href="#equipo">Equipo</a>}
           <a href="#contacto">Contacto</a>
         </nav>
-        {botonModo}
+        <div className="utiles">
+          <Button variant="ghost" label="Admin" icon={<LogIn />} href="./admin.html" />
+          {botonModo}
+        </div>
       </header>
 
       <main onPointerMove={seguirLuz}>

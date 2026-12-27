@@ -34,6 +34,10 @@ header {
     gap: 28px;
     margin-left: auto;
   }
+
+  .utiles {
+    display: flex;
+  }
 }
 
 section {
@@ -749,10 +753,20 @@ footer {
 @media (max-width: 860px) {
   header {
     flex-wrap: wrap;
+    column-gap: 4px;
 
-    > :last-child {
+    .utiles {
       order: 1;
       margin-left: auto;
+
+      a svg {
+        display: none;
+      }
+    }
+
+    .marca {
+      gap: 8px;
+      font-size: 0.72rem;
     }
 
     nav {
