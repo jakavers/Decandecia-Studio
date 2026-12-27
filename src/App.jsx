@@ -1,11 +1,25 @@
 import { useEffect, useState } from 'react'
-import { Check, ExternalLink, Search, ShoppingBag, Star } from 'lucide-react'
+import { Avatar } from '@astryxdesign/core/Avatar'
+import { Badge } from '@astryxdesign/core/Badge'
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Carousel } from '@astryxdesign/core/Carousel'
+import { ClickableCard } from '@astryxdesign/core/ClickableCard'
+import { Dialog } from '@astryxdesign/core/Dialog'
+import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { Heading } from '@astryxdesign/core/Heading'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { Text } from '@astryxdesign/core/Text'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { ToggleButton } from '@astryxdesign/core/ToggleButton'
+import { ArrowDown, Check, ExternalLink, Search, SearchX, ShoppingBag, X } from 'lucide-react'
 import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
+import { Emblema, Marca, Monograma } from './Logo.jsx'
 import { CATEGORIAS, MAPAS, SISTEMAS, supabase, textoPrecio, urlImagen } from './supabase.js'
 import { urlReproductor } from './tiktok.js'
-import Ventana from './Ventana.jsx'
 import './App.css'
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
@@ -14,12 +28,11 @@ const POR_PAGINA = 12
 const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 function Foto({ producto }) {
-  const Icono = ICONO_CATEGORIA[producto.categoria]
   return producto.imagen ? (
     <img className="foto" src={urlImagen(producto.imagen)} alt="" loading="lazy" />
   ) : (
     <span className="foto">
-      <Icono />
+      <Monograma />
     </span>
   )
 }
@@ -44,21 +57,33 @@ function Tarjetas({ productos, onAbrir }) {
         const Icono = ICONO_CATEGORIA[p.categoria]
         return (
           <li key={p.id}>
-            <button className="tarjeta" onClick={() => onAbrir({ producto: p })}>
+            <ClickableCard
+              className="tarjeta"
+              label={`${p.nombre}, ${textoPrecio(p.precio)}`}
+              padding={0}
+              height="100%"
+              onClick={() => onAbrir({ producto: p })}
+            >
               <Foto producto={p} />
+              <div className="ficha">
+                <Text weight="semibold">{p.nombre}</Text>
+                <div className="pie">
+                  <Text type="supporting" color="secondary">
+                    <span className="categoria">
+                      <Icono /> {CATEGORIAS[p.categoria]}
+                    </span>
+                  </Text>
+                  <Text weight="bold" color="accent">
+                    {textoPrecio(p.precio)}
+                  </Text>
+                </div>
+              </div>
               {p.destacado && (
                 <span className="popular">
-                  <Star /> Popular
+                  <Badge variant="info" label="Popular" />
                 </span>
               )}
-              <strong>{p.nombre}</strong>
-              <span className="pie">
-                <span className="categoria">
-                  <Icono /> {CATEGORIAS[p.categoria]}
-                </span>
-                <span className="precio">{textoPrecio(p.precio)}</span>
-              </span>
-            </button>
+            </ClickableCard>
           </li>
         )
       })}
@@ -78,38 +103,49 @@ function Sistemas({ productos, onAbrir }) {
   return (
     <>
       <div className="filtros">
-        <label className="buscador">
-          <Search />
-          <input
-            type="search"
-            aria-label="Buscar sistema"
-            placeholder="Buscar sistema"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
-        </label>
+        <TextInput
+          type="search"
+          size="lg"
+          label="Buscar sistema"
+          isLabelHidden
+          placeholder="Buscar sistema"
+          startIcon={Search}
+          hasClear
+          value={busqueda}
+          onChange={setBusqueda}
+          containerClassName="buscador"
+        />
         {[['', 'Todos'], ...Object.entries(SISTEMAS)].map(([clave, texto]) => {
           const Icono = ICONO_CATEGORIA[clave]
           return (
-            <button
+            <ToggleButton
               key={clave}
-              className="filtro"
-              aria-pressed={categoria === clave}
-              onClick={() => setCategoria(clave)}
-            >
-              {Icono && <Icono />} {texto}
-            </button>
+              size="lg"
+              label={texto}
+              icon={Icono && <Icono />}
+              isPressed={categoria === clave}
+              onPressedChange={() => setCategoria(clave)}
+            />
           )
         })}
       </div>
       {visibles.length === 0 && (
-        <p role="status">No hay sistemas con esa búsqueda. Prueba otro nombre o categoría.</p>
+        <EmptyState
+          icon={<SearchX />}
+          title="No hay sistemas con esa búsqueda"
+          description="Prueba otro nombre o categoría."
+        />
       )}
       <Tarjetas productos={todos ? visibles : visibles.slice(0, POR_PAGINA)} onAbrir={onAbrir} />
       {!todos && visibles.length > POR_PAGINA && (
-        <button className="boton secundario centrado" onClick={() => setTodos(true)}>
-          Ver los {visibles.length} sistemas
-        </button>
+        <div className="centrado">
+          <Button
+            size="lg"
+            label={`Ver los ${visibles.length} sistemas`}
+            icon={<ArrowDown />}
+            onClick={() => setTodos(true)}
+          />
+        </div>
       )}
     </>
   )
@@ -118,17 +154,25 @@ function Sistemas({ productos, onAbrir }) {
 function Compra({ producto, redes }) {
   const servidor = producto.roblox_url ?? redes.roblox
   return (
-    <div className="compra">
-      <span className="precio">{textoPrecio(producto.precio)}</span>
-      {servidor && (
-        <a className="boton secundario" href={servidor} {...externo}>
-          <IconoRed tipo="roblox" /> Ver servidor
-        </a>
-      )}
+    <div className="acciones">
       {redes.discord && (
-        <a className="boton" href={redes.discord} {...externo}>
-          <ShoppingBag /> {producto.precio == null ? 'Cotizar' : 'Comprar'} por Discord
-        </a>
+        <Button
+          variant="primary"
+          size="lg"
+          label={`${producto.precio == null ? 'Cotizar' : 'Comprar'} por Discord`}
+          icon={<ShoppingBag />}
+          href={redes.discord}
+          {...externo}
+        />
+      )}
+      {servidor && (
+        <Button
+          size="lg"
+          label="Ver servidor"
+          icon={<IconoRed tipo="roblox" />}
+          href={servidor}
+          {...externo}
+        />
       )}
     </div>
   )
@@ -141,13 +185,21 @@ function DetalleProducto({ producto, autor, redes, onAbrir }) {
       <Foto producto={producto} />
       <div className="cuerpo">
         <div className="detalle">
-          <h2>{producto.nombre}</h2>
+          <Heading level={2}>{producto.nombre}</Heading>
+          <Text type="large" weight="bold" color="accent">
+            {textoPrecio(producto.precio)}
+          </Text>
           {autor && (
-            <button className="autor" onClick={() => onAbrir({ dev: autor })}>
-              <Avatar dev={autor} /> Creado por {autor.nombre}
-            </button>
+            <Button
+              variant="ghost"
+              label={`Creado por ${autor.nombre}`}
+              icon={<Foto24 dev={autor} />}
+              onClick={() => onAbrir({ dev: autor })}
+            />
           )}
-          <p>{producto.descripcion}</p>
+          <Text as="p" color="secondary">
+            {producto.descripcion}
+          </Text>
           <Lista puntos={producto.funciones} />
           <Compra producto={producto} redes={redes} />
         </div>
@@ -164,35 +216,37 @@ function DetalleProducto({ producto, autor, redes, onAbrir }) {
   )
 }
 
-function Avatar({ dev }) {
-  return dev.imagen ? (
-    <img className="avatar" src={urlImagen(dev.imagen)} alt="" loading="lazy" />
-  ) : (
-    <span className="avatar" aria-hidden="true">
-      {dev.nombre[0]}
-    </span>
-  )
-}
+const fotoDev = (dev) => (dev.imagen ? urlImagen(dev.imagen) : undefined)
+
+const Foto24 = ({ dev }) => <Avatar src={fotoDev(dev)} name={dev.nombre} size={24} tooltip={false} />
 
 function PerfilDev({ dev, productos, onAbrir }) {
   return (
     <div className="detalle">
       <div className="perfil">
-        <Avatar dev={dev} />
+        <Avatar src={fotoDev(dev)} name={dev.nombre} size={96} tooltip={false} />
         <div>
-          <h2>{dev.nombre}</h2>
-          <p>{dev.rol}</p>
+          <Heading level={2}>{dev.nombre}</Heading>
+          <Text color="secondary">{dev.rol}</Text>
         </div>
       </div>
-      <p>{dev.descripcion}</p>
+      <Text as="p" color="secondary">
+        {dev.descripcion}
+      </Text>
       {dev.enlace && (
-        <a className="boton secundario" href={dev.enlace} {...externo}>
-          <ExternalLink /> Contactar a {dev.nombre}
-        </a>
+        <div className="acciones">
+          <Button
+            variant="primary"
+            label={`Contactar a ${dev.nombre}`}
+            icon={<ExternalLink />}
+            href={dev.enlace}
+            {...externo}
+          />
+        </div>
       )}
       {productos.length > 0 && (
         <>
-          <h3>Sus productos</h3>
+          <Heading level={3}>Sus productos</Heading>
           <Tarjetas productos={productos} onAbrir={onAbrir} />
         </>
       )}
@@ -222,7 +276,7 @@ async function cargarTienda() {
   }
 }
 
-export default function App() {
+export default function App({ botonModo }) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState(false)
   const [abierto, setAbierto] = useState(null) // { producto } o { dev }
@@ -236,18 +290,14 @@ export default function App() {
 
   const { productos = [], equipo = [], redes = {} } = datos ?? {}
   const kits = productos.filter((p) => p.categoria === 'kit')
+  const portadas = productos.filter((p) => p.imagen && p.categoria in SISTEMAS).slice(0, 14)
   const enlaces = Object.keys(REDES).filter((tipo) => redes[tipo])
 
   return (
     <>
       <header>
-        <a className="marca" href="#inicio">
-          <span className="ecualizador" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          Decadencia Studio
+        <a href="#inicio" aria-label="Decadencia Studio, inicio">
+          <Marca />
         </a>
         <nav aria-label="Principal">
           <a href="#sistemas">Sistemas</a>
@@ -256,42 +306,58 @@ export default function App() {
           {equipo.length > 0 && <a href="#equipo">Equipo</a>}
           <a href="#contacto">Contacto</a>
         </nav>
+        {botonModo}
       </header>
 
       <main>
         <section id="inicio" className="portada">
-          <div className="luces" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div>
+          <div className="mensaje">
             <h1>Monta tu discoteca en Roblox</h1>
-            <p>
+            <Text as="p" type="large" weight="normal" color="secondary">
               Sistemas, mapas y desarrollo a medida. Compra solo la pieza que te falta o encárganos
               el servidor completo.
-            </p>
+            </Text>
             <div className="acciones">
-              <a className="boton" href="#sistemas">
-                <Search /> Ver sistemas
-              </a>
+              <Button variant="primary" size="lg" label="Ver sistemas" href="#sistemas" />
               {redes.roblox && (
-                <a className="boton secundario" href={redes.roblox} {...externo}>
-                  <IconoRed tipo="roblox" /> Probar en Roblox
-                </a>
+                <Button
+                  size="lg"
+                  label="Probar en Roblox"
+                  icon={<IconoRed tipo="roblox" />}
+                  href={redes.roblox}
+                  {...externo}
+                />
               )}
             </div>
           </div>
-          <img src="./fotos/mapas.webp" width="1119" height="1200" alt="" />
+          <Emblema />
         </section>
 
+        <div className="cinta" aria-hidden="true">
+          <div>
+            {[...portadas, ...portadas].map((p, i) => (
+              <img key={i} src={urlImagen(p.imagen)} alt="" />
+            ))}
+          </div>
+        </div>
+
         <section id="sistemas">
-          <h2>Sistemas</h2>
-          <p>Scripts independientes del mapa. Toca uno para ver todo lo que incluye.</p>
+          <Heading level={2}>Sistemas</Heading>
+          <Text as="p" color="secondary">
+            Scripts independientes del mapa. Toca uno para ver todo lo que incluye.
+          </Text>
           {error ? (
-            <p role="alert">No se pudieron cargar los productos. Recarga la página en un momento.</p>
+            <Banner
+              status="error"
+              title="No se pudieron cargar los productos"
+              description="Recarga la página en un momento."
+            />
           ) : !datos ? (
-            <p role="status">Cargando productos…</p>
+            <div className="tarjetas" role="status" aria-label="Cargando productos">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} height={240} index={i} />
+              ))}
+            </div>
           ) : (
             <Sistemas
               productos={productos.filter((p) => p.categoria in SISTEMAS)}
@@ -302,49 +368,51 @@ export default function App() {
 
         {kits.map((kit) => (
           <section key={kit.id} className="kit">
-            <div>
-              <h2>{kit.nombre}</h2>
-              <p>{kit.descripcion}</p>
-              <div className="compra">
-                <span className="precio">{textoPrecio(kit.precio)}</span>
-                <button className="boton oscuro" onClick={() => setAbierto({ producto: kit })}>
-                  Ver qué incluye
-                </button>
+            <div className="panel-kit">
+              <div>
+                <Heading level={2} color="inherit">
+                  {kit.nombre}
+                </Heading>
+                <p>{kit.descripcion}</p>
+                <strong>{textoPrecio(kit.precio)}</strong>
+                <button onClick={() => setAbierto({ producto: kit })}>Ver qué incluye</button>
               </div>
+              <Foto producto={kit} />
             </div>
-            <Foto producto={kit} />
+            <Carousel label="Paneles del Full Kit" gap={3} hasSnap>
+              {GALERIA_KIT.map((nombre, i) => (
+                <figure key={nombre}>
+                  <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
+                  <figcaption>{nombre}</figcaption>
+                </figure>
+              ))}
+            </Carousel>
           </section>
         ))}
-        {kits.length > 0 && (
-          <ul className="galeria" aria-label="Paneles del Full Kit" tabIndex="0">
-            {GALERIA_KIT.map((nombre, i) => (
-              <li key={nombre}>
-                <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
-                {nombre}
-              </li>
-            ))}
-          </ul>
-        )}
 
         <section id="mapas">
-          <h2>Mapas</h2>
-          <p>
+          <Heading level={2}>Mapas</Heading>
+          <Text as="p" color="secondary">
             Incluyen solo la construcción; los sistemas se compran por separado. También hacemos
             mapas a medida desde $50 hasta $180 USD.
-          </p>
+          </Text>
           <Tarjetas productos={productos.filter((p) => p.categoria in MAPAS)} onAbrir={setAbierto} />
         </section>
 
         <section id="servicios">
-          <h2>Servicios</h2>
-          <p>Si no encuentras lo que buscas en el catálogo, lo desarrollamos para ti.</p>
+          <Heading level={2}>Servicios</Heading>
+          <Text as="p" color="secondary">
+            Si no encuentras lo que buscas en el catálogo, lo desarrollamos para ti.
+          </Text>
           <ul className="servicios">
             {SERVICIOS.map((s) => (
               <li key={s.nombre}>
                 <s.icono />
                 <div>
                   <h3>{s.nombre}</h3>
-                  <p>{s.texto}</p>
+                  <Text as="p" color="secondary">
+                    {s.texto}
+                  </Text>
                 </div>
                 <Lista puntos={s.puntos} />
               </li>
@@ -354,7 +422,9 @@ export default function App() {
             {PASOS.map(([titulo, texto]) => (
               <li key={titulo}>
                 <h3>{titulo}</h3>
-                <p>{texto}</p>
+                <Text as="p" color="secondary">
+                  {texto}
+                </Text>
               </li>
             ))}
           </ol>
@@ -362,16 +432,27 @@ export default function App() {
 
         {equipo.length > 0 && (
           <section id="equipo">
-            <h2>Equipo</h2>
-            <p>Los desarrolladores detrás de cada sistema.</p>
+            <Heading level={2}>Equipo</Heading>
+            <Text as="p" color="secondary">
+              Los desarrolladores detrás de cada sistema.
+            </Text>
             <ul className="equipo">
               {equipo.map((dev) => (
                 <li key={dev.id}>
-                  <button onClick={() => setAbierto({ dev })}>
-                    <Avatar dev={dev} />
-                    <strong>{dev.nombre}</strong>
-                    <span>{dev.rol}</span>
-                  </button>
+                  <ClickableCard
+                    label={`Perfil de ${dev.nombre}`}
+                    padding={6}
+                    height="100%"
+                    onClick={() => setAbierto({ dev })}
+                  >
+                    <div className="integrante">
+                      <Avatar src={fotoDev(dev)} name={dev.nombre} size={128} tooltip={false} />
+                      <Text type="large" weight="semibold">
+                        {dev.nombre}
+                      </Text>
+                      <Text color="secondary">{dev.rol}</Text>
+                    </div>
+                  </ClickableCard>
                 </li>
               ))}
             </ul>
@@ -379,55 +460,66 @@ export default function App() {
         )}
 
         <section id="contacto">
-          <h2>Hablemos de tu servidor</h2>
-          <p>Respondemos en menos de 24 horas.</p>
-          <div className="acciones">
-            {enlaces.map((tipo) => (
-              <a
-                key={tipo}
-                className={tipo === 'discord' ? 'boton' : 'boton secundario'}
-                href={redes[tipo]}
-                {...externo}
-              >
-                <IconoRed tipo={tipo} /> {REDES[tipo].nombre}
-              </a>
-            ))}
+          <div className="cierre">
+            <Monograma />
+            <Heading level={2}>Hablemos de tu servidor</Heading>
+            <Text as="p" color="secondary">
+              Respondemos en menos de 24 horas.
+            </Text>
+            <div className="acciones">
+              {enlaces.map((tipo) => (
+                <Button
+                  key={tipo}
+                  size="lg"
+                  variant={tipo === 'discord' ? 'primary' : 'secondary'}
+                  label={REDES[tipo].nombre}
+                  icon={<IconoRed tipo={tipo} />}
+                  href={redes[tipo]}
+                  {...externo}
+                />
+              ))}
+            </div>
           </div>
         </section>
       </main>
 
-      <footer>© 2026 Decadencia Studio. Todos los derechos reservados.</footer>
+      <footer>
+        <Marca />
+        <Text type="supporting" color="secondary">
+          © 2026 Decadencia Studio. Todos los derechos reservados.
+        </Text>
+      </footer>
 
-      {abierto?.producto && (
-        <Ventana
-          key={`p${abierto.producto.id}`}
-          className="ventana-producto"
-          titulo={abierto.producto.nombre}
-          closedby="any"
-          onCerrar={() => setAbierto(null)}
-        >
-          <DetalleProducto
-            producto={abierto.producto}
-            autor={equipo.find((d) => d.id === abierto.producto.desarrollador_id)}
-            redes={redes}
-            onAbrir={setAbierto}
-          />
-        </Ventana>
-      )}
-      {abierto?.dev && (
-        <Ventana
-          key={`d${abierto.dev.id}`}
-          titulo={abierto.dev.nombre}
-          closedby="any"
-          onCerrar={() => setAbierto(null)}
-        >
+      <Dialog
+        key={abierto?.dev ? `d${abierto.dev.id}` : `p${abierto?.producto.id}`}
+        isOpen={Boolean(abierto)}
+        onOpenChange={() => setAbierto(null)}
+        width={960}
+        maxHeight="92dvh"
+        padding={0}
+        aria-label={(abierto?.dev ?? abierto?.producto)?.nombre}
+      >
+        <div className="cerrar">
+          <IconButton label="Cerrar" icon={<X />} onClick={() => setAbierto(null)} />
+        </div>
+        {abierto?.producto && (
+          <div className="ventana-producto">
+            <DetalleProducto
+              producto={abierto.producto}
+              autor={equipo.find((d) => d.id === abierto.producto.desarrollador_id)}
+              redes={redes}
+              onAbrir={setAbierto}
+            />
+          </div>
+        )}
+        {abierto?.dev && (
           <PerfilDev
             dev={abierto.dev}
             productos={productos.filter((p) => p.desarrollador_id === abierto.dev.id)}
             onAbrir={setAbierto}
           />
-        </Ventana>
-      )}
+        )}
+      </Dialog>
     </>
   )
 }

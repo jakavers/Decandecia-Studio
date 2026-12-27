@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
     "@fontsource-variable/lexend": "^6.0.1",
-    "@fontsource/bungee": "^6.0.1",
+    "@fontsource/michroma": "^6.0.1",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
