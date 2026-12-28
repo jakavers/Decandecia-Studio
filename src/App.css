@@ -225,6 +225,11 @@ section {
     flex: 1 1 240px;
   }
 
+  .al-final {
+    max-width: 340px;
+    margin-left: auto;
+  }
+
   [aria-pressed='true'] {
     color: var(--color-on-accent);
     background: var(--color-accent);

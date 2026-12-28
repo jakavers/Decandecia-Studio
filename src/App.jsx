@@ -175,10 +175,16 @@ function Tarjetas({ productos, onAbrir }) {
 
 function Proyectos({ productos, onAbrir }) {
   const [filtro, setFiltro] = useState('Todos')
+  const [busqueda, setBusqueda] = useState('')
   // Primero los Full Kit, luego lo destacado y, dentro de cada grupo, lo más reciente.
   const esKit = (p) => p.categoria === 'kit'
   const visibles = productos
-    .filter((p) => p.imagen && FILTROS_PROYECTOS[filtro](p))
+    .filter(
+      (p) =>
+        p.imagen &&
+        FILTROS_PROYECTOS[filtro](p) &&
+        sinTildes(p.nombre).includes(sinTildes(busqueda.trim())),
+    )
     .sort((a, b) => esKit(b) - esKit(a) || b.destacado - a.destacado || b.id - a.id)
   return (
     <>
@@ -192,7 +198,26 @@ function Proyectos({ productos, onAbrir }) {
             onPressedChange={() => setFiltro(nombre)}
           />
         ))}
+        <TextInput
+          type="search"
+          size="lg"
+          label="Buscar proyecto"
+          isLabelHidden
+          placeholder="Buscar proyecto"
+          startIcon={Search}
+          hasClear
+          value={busqueda}
+          onChange={setBusqueda}
+          containerClassName="buscador al-final"
+        />
       </div>
+      {visibles.length === 0 && (
+        <EmptyState
+          icon={<SearchX />}
+          title="No hay proyectos con esa búsqueda"
+          description="Prueba otro nombre o filtro."
+        />
+      )}
       <ul className="proyectos">
         {visibles.map((p) => (
           <Entrada como="li" key={`${filtro}${p.id}`}>
