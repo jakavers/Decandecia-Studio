@@ -290,6 +290,11 @@ section {
     }
   }
 
+  .precio {
+    margin-top: 8px;
+    font: 400 1.15rem var(--font-family-heading);
+  }
+
   .resumen {
     display: -webkit-box;
     -webkit-box-orient: vertical;

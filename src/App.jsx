@@ -228,6 +228,7 @@ function Proyectos({ productos, onAbrir }) {
                 <span>{CATEGORIAS[p.categoria]}</span>
                 <strong>{p.nombre}</strong>
                 <span className="resumen">{p.descripcion}</span>
+                <span className="precio">{textoPrecio(p.precio)}</span>
               </span>
             </button>
           </Entrada>
