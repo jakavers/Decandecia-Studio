@@ -713,41 +713,57 @@ footer {
 }
 
 .ventana-producto {
-  > .foto {
+  .cuerpo:has(.tiktok) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .foto {
     height: auto;
-    max-height: 440px;
+    max-height: 46dvh;
     aspect-ratio: auto;
     object-fit: contain;
     background: #050608;
   }
 
-  > span.foto {
+  span.foto {
     height: 200px;
   }
 
   .puntos {
     width: 100%;
-    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  }
-}
-
-.cuerpo {
-  display: flex;
-  flex-wrap: wrap;
-
-  .detalle {
-    flex: 1 1 400px;
-    min-width: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
   }
 }
 
 .tiktok {
-  width: min(300px, calc(100% - 40px));
+  position: sticky;
+  top: 60px;
+  height: min(533px, calc(92dvh - 150px));
   aspect-ratio: 9 / 16;
-  margin: 28px 28px 28px 0;
+  margin: 60px 24px 24px;
   border: 0;
   border-radius: 12px;
   background: #050608;
+}
+
+.barra-compra {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 28px;
+  background: var(--color-background-surface);
+  border-top: 1px solid var(--color-border);
+
+  strong {
+    font: 400 1.25rem var(--font-family-heading);
+    color: var(--color-text-accent);
+  }
 }
 
 @media (max-width: 860px) {
@@ -838,6 +854,18 @@ footer {
   }
 }
 
+@media (max-width: 720px) {
+  .ventana-producto .cuerpo:has(.tiktok) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiktok {
+    position: static;
+    justify-self: center;
+    margin: 0 20px 24px;
+  }
+}
+
 @media (max-width: 560px) {
   .ficha {
     grid-template-columns: minmax(0, 1fr);
@@ -851,8 +879,18 @@ footer {
     padding: 20px;
   }
 
-  .tiktok {
-    margin: 8px auto 28px;
+  .barra-compra {
+    padding: 12px 20px;
+
+    .acciones {
+      display: contents;
+    }
+
+    /* Comprar va abajo, a todo el ancho. */
+    .acciones > :first-child:not(:only-child) {
+      order: 1;
+      flex: 1 1 100%;
+    }
   }
 }
 

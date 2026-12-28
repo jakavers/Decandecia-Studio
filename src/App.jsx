@@ -264,26 +264,24 @@ function DetalleProducto({ producto, autor, redes, onAbrir }) {
   const video = producto.tiktok_url && urlReproductor(producto.tiktok_url)
   return (
     <>
-      <Foto producto={producto} />
       <div className="cuerpo">
-        <div className="detalle">
-          <Heading level={2}>{producto.nombre}</Heading>
-          <Text type="large" weight="bold" color="accent">
-            {textoPrecio(producto.precio)}
-          </Text>
-          {autor && (
-            <Button
-              variant="ghost"
-              label={`Creado por ${autor.nombre}`}
-              icon={<Foto24 dev={autor} />}
-              onClick={() => onAbrir({ dev: autor })}
-            />
-          )}
-          <Text as="p" color="secondary">
-            {producto.descripcion}
-          </Text>
-          <Lista puntos={producto.funciones} />
-          <Compra producto={producto} redes={redes} />
+        <div>
+          <Foto producto={producto} />
+          <div className="detalle">
+            <Heading level={2}>{producto.nombre}</Heading>
+            {autor && (
+              <Button
+                variant="ghost"
+                label={`Creado por ${autor.nombre}`}
+                icon={<Foto24 dev={autor} />}
+                onClick={() => onAbrir({ dev: autor })}
+              />
+            )}
+            <Text as="p" color="secondary">
+              {producto.descripcion}
+            </Text>
+            <Lista puntos={producto.funciones} />
+          </div>
         </div>
         {video && (
           <iframe
@@ -293,6 +291,10 @@ function DetalleProducto({ producto, autor, redes, onAbrir }) {
             allow="fullscreen; encrypted-media; picture-in-picture"
           />
         )}
+      </div>
+      <div className="barra-compra">
+        <strong>{textoPrecio(producto.precio)}</strong>
+        <Compra producto={producto} redes={redes} />
       </div>
     </>
   )

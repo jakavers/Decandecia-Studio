@@ -31,6 +31,12 @@ svg.lucide {
   height: 1.2em;
 }
 
+/* La ventana de Astryx recorta lo que no cabe; así se puede bajar con scroll. */
+.astryx-dialog > div {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .monograma {
   height: 34px;
 }
