@@ -14,7 +14,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { ArrowDown, Check, ExternalLink, LogIn, Search, SearchX, ShoppingBag, X } from 'lucide-react'
-import { GALERIA_KIT, PASOS, SERVICIOS } from './contenido.js'
+import { GALERIAS, PASOS, SERVICIOS } from './contenido.js'
 import Entrada from './Entrada.jsx'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
@@ -26,7 +26,6 @@ import './App.css'
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
 const POR_PAGINA = 8
-const KIT_CON_GALERIA = 41 // public/fotos/kit*.webp son capturas del Full Kit original
 
 const FILTROS_PROYECTOS = {
   Todos: () => true,
@@ -497,11 +496,11 @@ export default function App({ botonModo }) {
               </div>
               <Foto producto={kit} />
             </Entrada>
-            {kit.id === KIT_CON_GALERIA && (
-              <Carousel label="Paneles del Full Kit" gap={3} hasSnap>
-                {GALERIA_KIT.map((nombre, i) => (
+            {GALERIAS[kit.id] && (
+              <Carousel label={`Capturas de ${kit.nombre}`} gap={3} hasSnap>
+                {GALERIAS[kit.id].nombres.map((nombre, i) => (
                   <figure key={nombre}>
-                    <img src={`./fotos/kit${i + 1}.webp`} alt="" loading="lazy" />
+                    <img src={`./fotos/${GALERIAS[kit.id].fotos}${i + 1}.webp`} alt="" loading="lazy" />
                     <figcaption>{nombre}</figcaption>
                   </figure>
                 ))}

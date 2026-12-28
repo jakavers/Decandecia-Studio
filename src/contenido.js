@@ -1,14 +1,34 @@
-export const GALERIA_KIT = [
-  'Música',
-  'Bailes',
-  'Donaciones',
-  'Tienda',
-  'Cámara libre',
-  'Panel global',
-  'Comandos /re',
-  'Sync',
-  'Paneles',
-]
+// Capturas de cada Full Kit, por id de producto: public/fotos/<fotos>1.webp, <fotos>2.webp…
+export const GALERIAS = {
+  41: {
+    fotos: 'kit',
+    nombres: [
+      'Música',
+      'Bailes',
+      'Donaciones',
+      'Tienda',
+      'Cámara libre',
+      'Panel global',
+      'Comandos /re',
+      'Sync',
+      'Paneles',
+    ],
+  },
+  46: {
+    fotos: 'candela',
+    nombres: [
+      'Aura eléctrica',
+      'Aura de fuego',
+      'Tienda de auras',
+      'Música',
+      'Eventos',
+      'Tienda / Shop',
+      'Regalar Robux y pases',
+      'Panel admin',
+      'Comando /size',
+    ],
+  },
+}
 
 export const SERVICIOS = [
   {
