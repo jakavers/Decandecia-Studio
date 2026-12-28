@@ -176,7 +176,6 @@ function Tarjetas({ productos, onAbrir }) {
 
 function Proyectos({ productos, onAbrir }) {
   const [filtro, setFiltro] = useState('Todos')
-  const [todos, setTodos] = useState(false)
   // Primero los Full Kit, luego lo destacado y, dentro de cada grupo, lo más reciente.
   const esKit = (p) => p.categoria === 'kit'
   const visibles = productos
@@ -191,15 +190,12 @@ function Proyectos({ productos, onAbrir }) {
             size="lg"
             label={nombre}
             isPressed={filtro === nombre}
-            onPressedChange={() => {
-              setFiltro(nombre)
-              setTodos(false)
-            }}
+            onPressedChange={() => setFiltro(nombre)}
           />
         ))}
       </div>
       <ul className="proyectos">
-        {(todos ? visibles : visibles.slice(0, 9)).map((p) => (
+        {visibles.map((p) => (
           <Entrada como="li" key={`${filtro}${p.id}`}>
             <button className="proyecto luz" onClick={() => onAbrir({ producto: p })}>
               <img src={urlImagen(p.imagen)} alt="" loading="lazy" />
@@ -213,16 +209,6 @@ function Proyectos({ productos, onAbrir }) {
           </Entrada>
         ))}
       </ul>
-      {!todos && visibles.length > 9 && (
-        <div className="centrado">
-          <Button
-            size="lg"
-            label={`Ver los ${visibles.length} proyectos`}
-            icon={<ArrowDown />}
-            onClick={() => setTodos(true)}
-          />
-        </div>
-      )}
     </>
   )
 }
