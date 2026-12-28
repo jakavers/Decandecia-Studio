@@ -1,6 +1,3 @@
-// Video de introducción que sale debajo de la portada.
-export const PRESENTACION = 'https://www.tiktok.com/@decadencia_studio/video/7723440791510633736'
-
 // Capturas de cada Full Kit, por id de producto: public/fotos/<fotos>1.webp, <fotos>2.webp…
 export const GALERIAS = {
   41: {

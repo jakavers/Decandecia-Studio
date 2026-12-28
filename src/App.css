@@ -217,10 +217,10 @@ section {
 }
 
 #presentacion {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr 1.9fr;
   align-items: center;
-  gap: 40px 64px;
-  padding-top: 32px;
+  gap: 48px;
+  padding-top: 72px;
   background: radial-gradient(44vw circle at 78% 55%, rgb(22 139 255 / 0.18), transparent 70%);
 
   .titulo {
@@ -229,19 +229,24 @@ section {
 }
 
 .pantalla {
-  padding: 8px;
+  position: relative;
+  padding: 6px;
   background: linear-gradient(160deg, #66d9ff, #168bff 45%, #0b2942);
-  border-radius: 28px;
+  border-radius: 22px;
   box-shadow: 0 0 90px -20px rgb(102 217 255 / 0.6);
 
-  iframe {
+  video {
     display: block;
-    height: min(700px, calc(100svh - 170px));
-    aspect-ratio: 9 / 16;
-    max-width: 100%;
+    width: 100%;
+    aspect-ratio: 848 / 478;
     background: #050608;
-    border: 0;
-    border-radius: 21px;
+    border-radius: 17px;
+  }
+
+  .sonido {
+    position: absolute;
+    top: 18px;
+    right: 18px;
   }
 }
 
@@ -1010,10 +1015,6 @@ footer {
   #presentacion {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-
-    .pantalla {
-      justify-self: center;
-    }
   }
 
   .panel-kit {

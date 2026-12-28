@@ -14,12 +14,13 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { ArrowDown, Check, ExternalLink, LogIn, Search, SearchX, ShoppingBag, X } from 'lucide-react'
-import { GALERIAS, PASOS, PRESENTACION, SERVICIOS } from './contenido.js'
+import { GALERIAS, PASOS, SERVICIOS } from './contenido.js'
 import Entrada from './Entrada.jsx'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
 import { Marca, Monograma } from './Logo.jsx'
 import Portada3D from './Portada3D.jsx'
+import Presentacion from './Presentacion.jsx'
 import { CATEGORIAS, MAPAS, SISTEMAS, supabase, textoPrecio, urlImagen } from './supabase.js'
 import { urlReproductor } from './tiktok.js'
 import './App.css'
@@ -514,23 +515,9 @@ export default function App({ botonModo }) {
             <Text as="p" type="large" weight="normal" color="secondary">
               Una introducción a Decadencia Studio y a lo que construimos para Roblox.
             </Text>
-            <div className="acciones">
-              <Button
-                size="lg"
-                label="Ver en TikTok"
-                icon={<IconoRed tipo="tiktok" />}
-                href={PRESENTACION}
-                {...externo}
-              />
-            </div>
           </Entrada>
-          <Entrada className="pantalla">
-            <iframe
-              src={urlReproductor(PRESENTACION)}
-              title="Video de presentación de Decadencia Studio"
-              loading="lazy"
-              allow="fullscreen; encrypted-media; picture-in-picture"
-            />
+          <Entrada>
+            <Presentacion />
           </Entrada>
         </section>
 
