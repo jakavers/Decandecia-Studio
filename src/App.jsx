@@ -30,7 +30,6 @@ const POR_PAGINA = 8
 const FILTROS_PROYECTOS = {
   Todos: () => true,
   Sistemas: (p) => p.categoria in SISTEMAS && p.categoria !== 'ui',
-  Mapas: (p) => p.categoria in MAPAS,
   Interfaces: (p) => p.categoria === 'ui' || p.categoria === 'kit',
 }
 
@@ -451,6 +450,7 @@ export default function App({ botonModo }) {
         <nav aria-label="Principal">
           <a href="#proyectos">Proyectos</a>
           <a href="#sistemas">Sistemas</a>
+          <a href="#mapas">Mapas</a>
           <a href="#servicios">Servicios</a>
           {equipo.length > 0 && <a href="#equipo">Equipo</a>}
           <a href="#contacto">Contacto</a>
@@ -509,13 +509,10 @@ export default function App({ botonModo }) {
         ))}
 
         <section id="proyectos">
-          {/* Los enlaces antiguos a #mapas siguen llegando aquí. */}
-          <span id="mapas" />
           <Entrada className="titulo">
             <Heading level={2}>Proyectos</Heading>
             <Text as="p" color="secondary">
-              Lo que ya hemos construido. Los mapas incluyen solo la construcción; también los
-              hacemos a medida desde $50 hasta $180 USD.
+              Lo que ya hemos construido.
             </Text>
           </Entrada>
           {error ? (
@@ -531,7 +528,10 @@ export default function App({ botonModo }) {
               ))}
             </div>
           ) : (
-            <Proyectos productos={productos} onAbrir={setAbierto} />
+            <Proyectos
+              productos={productos.filter((p) => !(p.categoria in MAPAS))}
+              onAbrir={setAbierto}
+            />
           )}
         </section>
 
@@ -548,6 +548,17 @@ export default function App({ botonModo }) {
               onAbrir={setAbierto}
             />
           )}
+        </section>
+
+        <section id="mapas">
+          <Entrada className="titulo">
+            <Heading level={2}>Mapas</Heading>
+            <Text as="p" color="secondary">
+              Incluyen solo la construcción; los sistemas se compran aparte. También los hacemos a
+              medida desde $50 hasta $180 USD.
+            </Text>
+          </Entrada>
+          <Tarjetas productos={productos.filter((p) => p.categoria in MAPAS)} onAbrir={setAbierto} />
         </section>
 
         <section id="servicios">
