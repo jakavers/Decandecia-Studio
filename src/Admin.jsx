@@ -21,7 +21,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useToast } from '@astryxdesign/core/Toast'
 import {
-  Link2, LogOut, Package, Pencil, Plus, Search, Share2, Store, Trash2, Users,
+  KeyRound, Link2, LogOut, Package, Pencil, Plus, Search, Share2, Store, Trash2, Users,
 } from 'lucide-react'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
@@ -186,6 +186,7 @@ const SECCIONES = {
   productos: ['Productos', Package],
   equipo: ['Equipo', Users],
   redes: ['Redes sociales', Share2],
+  clave: ['Cambiar contraseña', KeyRound],
 }
 
 function Panel({ userId, botonModo }) {
@@ -256,7 +257,10 @@ function Panel({ userId, botonModo }) {
                 label={nombre}
                 icon={icono}
                 isSelected={seccion === clave}
-                onClick={() => setSeccion(clave)}
+                onClick={() => {
+                  setError('')
+                  setSeccion(clave)
+                }}
               />
             ))}
           </SideNavSection>
@@ -273,8 +277,10 @@ function Panel({ userId, botonModo }) {
           <Productos productos={datos.productos} equipo={datos.equipo} {...comunes} />
         ) : seccion === 'equipo' ? (
           <Equipo equipo={datos.equipo} productos={datos.productos} {...comunes} />
-        ) : (
+        ) : seccion === 'redes' ? (
           <Redes redes={datos.redes} {...comunes} />
+        ) : (
+          <Clave {...comunes} />
         )}
       </div>
     </AppShell>
@@ -860,6 +866,78 @@ function Redes({ redes, ocupado, ejecutar }) {
           />
         ))}
         <Button variant="primary" type="submit" label="Guardar enlaces" isLoading={ocupado} />
+      </form>
+    </>
+  )
+}
+
+const ERRORES_CLAVE = {
+  invalid_credentials: 'La contraseña actual no es correcta.',
+  same_password: 'La contraseña nueva debe ser distinta de la actual.',
+  weak_password: 'Esa contraseña es muy débil. Usa una más larga, con letras y números.',
+  over_request_rate_limit: 'Demasiados intentos. Espera unos minutos y prueba otra vez.',
+}
+
+function comprobar({ error }) {
+  if (error) throw new Error(ERRORES_CLAVE[error.code] ?? error.message)
+}
+
+async function cambiarClave(actual, nueva, repetida) {
+  exigir(actual, 'Escribe tu contraseña actual.')
+  exigir(nueva.length >= 8, 'La contraseña nueva debe tener al menos 8 caracteres.')
+  exigir(nueva === repetida, 'Las dos contraseñas nuevas no coinciden.')
+  const { data, error } = await supabase.auth.getSession()
+  comprobar({ error })
+  exigir(data.session, 'Tu sesión terminó. Vuelve a entrar.')
+  // Se pide la actual para que nadie la cambie desde una sesión que quedó abierta.
+  comprobar(
+    await supabase.auth.signInWithPassword({ email: data.session.user.email, password: actual }),
+  )
+  comprobar(await supabase.auth.updateUser({ password: nueva }))
+}
+
+function Clave({ ocupado, ejecutar }) {
+  const [version, setVersion] = useState(0) // al cambiar, vacía el formulario
+
+  async function guardar(e) {
+    e.preventDefault()
+    const datos = new FormData(e.currentTarget)
+    const bien = await ejecutar(
+      () => cambiarClave(datos.get('actual'), datos.get('nueva'), datos.get('repetida')),
+      'Contraseña cambiada',
+    )
+    if (bien) setVersion((v) => v + 1)
+  }
+
+  return (
+    <>
+      <Heading level={1}>Cambiar contraseña</Heading>
+      <Text as="p" color="secondary">
+        Es la contraseña con la que entras a este panel. Usa al menos 8 caracteres.
+      </Text>
+      <form key={version} className="redes" noValidate onSubmit={guardar}>
+        <Entrada
+          label="Contraseña actual"
+          type="password"
+          htmlName="actual"
+          autoComplete="current-password"
+          width="100%"
+        />
+        <Entrada
+          label="Contraseña nueva"
+          type="password"
+          htmlName="nueva"
+          autoComplete="new-password"
+          width="100%"
+        />
+        <Entrada
+          label="Repite la contraseña nueva"
+          type="password"
+          htmlName="repetida"
+          autoComplete="new-password"
+          width="100%"
+        />
+        <Button variant="primary" type="submit" label="Cambiar contraseña" isLoading={ocupado} />
       </form>
     </>
   )
