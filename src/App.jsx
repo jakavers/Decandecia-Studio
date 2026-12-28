@@ -60,6 +60,59 @@ function Foto({ producto }) {
   )
 }
 
+// Capturas de un producto: [{ nombre, url }]. Vacío si solo tiene la foto principal.
+const capturas = ({ id }) =>
+  (GALERIAS[id]?.nombres ?? []).map((nombre, i) => ({
+    nombre,
+    url: `./fotos/${GALERIAS[id].fotos}${i + 1}.webp`,
+  }))
+
+function Galeria({ producto }) {
+  const fotos = capturas(producto)
+  const [actual, setActual] = useState(0)
+  if (!fotos.length) return <Foto producto={producto} />
+  return (
+    <div className="galeria">
+      <figure>
+        <img src={fotos[actual].url} alt={fotos[actual].nombre} />
+        <figcaption aria-live="polite">
+          {fotos[actual].nombre} ({actual + 1} de {fotos.length})
+        </figcaption>
+      </figure>
+      <ul>
+        {fotos.map(({ nombre, url }, i) => (
+          <li key={url}>
+            <button
+              type="button"
+              aria-label={`Ver ${nombre}`}
+              aria-pressed={i === actual}
+              onClick={() => setActual(i)}
+            >
+              <img src={url} alt="" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Miniaturas({ producto }) {
+  const fotos = capturas(producto).filter(({ url }) => url !== urlImagen(producto.imagen))
+  if (!fotos.length) return null
+  const resto = fotos.length - 4
+  return (
+    <span className="miniaturas">
+      {fotos.slice(0, 4).map(({ url }, i) => (
+        <span key={url}>
+          <img src={url} alt="" loading="lazy" />
+          {i === 3 && resto > 0 && <b>+{resto}</b>}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function Lista({ puntos }) {
   return (
     <ul className="puntos">
@@ -124,10 +177,11 @@ function Tarjetas({ productos, onAbrir }) {
 function Proyectos({ productos, onAbrir }) {
   const [filtro, setFiltro] = useState('Todos')
   const [todos, setTodos] = useState(false)
-  // Primero lo destacado y, dentro de cada grupo, lo más reciente.
+  // Primero los Full Kit, luego lo destacado y, dentro de cada grupo, lo más reciente.
+  const esKit = (p) => p.categoria === 'kit'
   const visibles = productos
     .filter((p) => p.imagen && FILTROS_PROYECTOS[filtro](p))
-    .sort((a, b) => b.destacado - a.destacado || b.id - a.id)
+    .sort((a, b) => esKit(b) - esKit(a) || b.destacado - a.destacado || b.id - a.id)
   return (
     <>
       <div className="filtros">
@@ -149,6 +203,7 @@ function Proyectos({ productos, onAbrir }) {
           <Entrada como="li" key={`${filtro}${p.id}`}>
             <button className="proyecto luz" onClick={() => onAbrir({ producto: p })}>
               <img src={urlImagen(p.imagen)} alt="" loading="lazy" />
+              <Miniaturas producto={p} />
               <span className="pie-proyecto">
                 <span>{CATEGORIAS[p.categoria]}</span>
                 <strong>{p.nombre}</strong>
@@ -265,7 +320,7 @@ function DetalleProducto({ producto, autor, redes, onAbrir }) {
     <>
       <div className="cuerpo">
         <div>
-          <Foto producto={producto} />
+          <Galeria producto={producto} />
           <div className="detalle">
             <Heading level={2}>{producto.nombre}</Heading>
             {autor && (
@@ -441,6 +496,32 @@ export default function App({ botonModo }) {
           <Portada3D />
         </section>
 
+        {kits.map((kit) => (
+          <section key={kit.id} className="kit">
+            <Entrada className="panel-kit">
+              <div>
+                <Heading level={2} color="inherit">
+                  {kit.nombre}
+                </Heading>
+                <p>{kit.descripcion}</p>
+                <strong>{textoPrecio(kit.precio)}</strong>
+                <button onClick={() => setAbierto({ producto: kit })}>Ver qué incluye</button>
+              </div>
+              <Foto producto={kit} />
+            </Entrada>
+            {GALERIAS[kit.id] && (
+              <Carousel label={`Capturas de ${kit.nombre}`} gap={3} hasSnap>
+                {capturas(kit).map(({ nombre, url }) => (
+                  <figure key={url}>
+                    <img src={url} alt="" loading="lazy" />
+                    <figcaption>{nombre}</figcaption>
+                  </figure>
+                ))}
+              </Carousel>
+            )}
+          </section>
+        ))}
+
         <section id="proyectos">
           {/* Los enlaces antiguos a #mapas siguen llegando aquí. */}
           <span id="mapas" />
@@ -482,32 +563,6 @@ export default function App({ botonModo }) {
             />
           )}
         </section>
-
-        {kits.map((kit) => (
-          <section key={kit.id} className="kit">
-            <Entrada className="panel-kit">
-              <div>
-                <Heading level={2} color="inherit">
-                  {kit.nombre}
-                </Heading>
-                <p>{kit.descripcion}</p>
-                <strong>{textoPrecio(kit.precio)}</strong>
-                <button onClick={() => setAbierto({ producto: kit })}>Ver qué incluye</button>
-              </div>
-              <Foto producto={kit} />
-            </Entrada>
-            {GALERIAS[kit.id] && (
-              <Carousel label={`Capturas de ${kit.nombre}`} gap={3} hasSnap>
-                {GALERIAS[kit.id].nombres.map((nombre, i) => (
-                  <figure key={nombre}>
-                    <img src={`./fotos/${GALERIAS[kit.id].fotos}${i + 1}.webp`} alt="" loading="lazy" />
-                    <figcaption>{nombre}</figcaption>
-                  </figure>
-                ))}
-              </Carousel>
-            )}
-          </section>
-        ))}
 
         <section id="servicios">
           <Entrada className="titulo">

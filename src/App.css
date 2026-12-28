@@ -300,6 +300,37 @@ section {
   }
 }
 
+.proyecto .miniaturas {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding-top: 4px;
+  background: #0b1118;
+
+  > span {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    background: rgb(5 6 8 / 0.65);
+  }
+}
+
 /* Catálogo: ficha técnica horizontal */
 .tarjetas {
   display: grid;
@@ -710,6 +741,74 @@ footer {
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+.galeria {
+  background: #050608;
+
+  figure {
+    margin: 0;
+    text-align: center;
+    color: #a3bac8;
+  }
+
+  /* Alto fijo: al cambiar de captura no salta el contenido. */
+  figure img {
+    display: block;
+    width: 100%;
+    height: 46dvh;
+    object-fit: contain;
+  }
+
+  figcaption {
+    padding: 8px 20px;
+  }
+
+  ul {
+    display: flex;
+    gap: 8px;
+    padding: 4px 20px 16px;
+    overflow-x: auto;
+  }
+
+  li {
+    flex: none;
+  }
+
+  button {
+    display: block;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    opacity: 0.6;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-pressed='true'] {
+      opacity: 1;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+  }
 }
 
 .ventana-producto {
