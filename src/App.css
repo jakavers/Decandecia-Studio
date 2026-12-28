@@ -729,6 +729,48 @@ section {
   }
 }
 
+.redes-flotantes {
+  position: fixed;
+  z-index: 2;
+  right: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 10px;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    color: var(--color-text-accent);
+    background: color-mix(in srgb, var(--color-background-card) 82%, transparent);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--color-border-emphasized);
+    border-radius: 50%;
+    transition:
+      translate 0.2s,
+      color 0.2s,
+      background 0.2s,
+      box-shadow 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      translate: -4px 0;
+      color: var(--color-on-accent);
+      background: var(--color-accent);
+      box-shadow: 0 0 24px -2px var(--color-accent);
+    }
+  }
+}
+
+/* Deja libre la franja de los botones flotantes para que no tapen el contenido. */
+@media (min-width: 861px) {
+  :root {
+    --margen: max(78px, calc(50vw - 620px));
+  }
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;
@@ -905,6 +947,19 @@ footer {
 }
 
 @media (max-width: 860px) {
+  .redes-flotantes {
+    right: 8px;
+    top: auto;
+    bottom: 16px;
+    translate: none;
+    gap: 6px;
+
+    a {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
   header {
     flex-wrap: wrap;
     column-gap: 4px;

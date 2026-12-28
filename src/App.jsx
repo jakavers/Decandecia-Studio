@@ -707,6 +707,22 @@ export default function App({ botonModo }) {
         </section>
       </main>
 
+      {enlaces.length > 0 && (
+        <nav className="redes-flotantes" aria-label="Redes sociales">
+          {enlaces.map((tipo) => (
+            <a
+              key={tipo}
+              href={redes[tipo]}
+              title={REDES[tipo].nombre}
+              aria-label={REDES[tipo].nombre}
+              {...externo}
+            >
+              <IconoRed tipo={tipo} />
+            </a>
+          ))}
+        </nav>
+      )}
+
       <footer>
         <Marca />
         <Text type="supporting" color="secondary">
