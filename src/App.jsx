@@ -14,7 +14,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { ArrowDown, Check, ExternalLink, LogIn, Search, SearchX, ShoppingBag, X } from 'lucide-react'
-import { GALERIAS, PASOS, SERVICIOS } from './contenido.js'
+import { GALERIAS, PASOS, PRESENTACION, SERVICIOS } from './contenido.js'
 import Entrada from './Entrada.jsx'
 import IconoRed from './IconoRed.jsx'
 import { ICONO_CATEGORIA, REDES } from './iconos.js'
@@ -501,11 +501,37 @@ export default function App({ botonModo }) {
               <Button
                 size="lg"
                 label="Conocer el estudio"
-                href={equipo.length > 0 ? '#equipo' : '#servicios'}
+                href="#presentacion"
               />
             </div>
           </div>
           <Portada3D />
+        </section>
+
+        <section id="presentacion">
+          <Entrada className="titulo">
+            <Heading level={2}>Esto es lo que hacemos</Heading>
+            <Text as="p" type="large" weight="normal" color="secondary">
+              Una introducción a Decadencia Studio y a lo que construimos para Roblox.
+            </Text>
+            <div className="acciones">
+              <Button
+                size="lg"
+                label="Ver en TikTok"
+                icon={<IconoRed tipo="tiktok" />}
+                href={PRESENTACION}
+                {...externo}
+              />
+            </div>
+          </Entrada>
+          <Entrada className="pantalla">
+            <iframe
+              src={urlReproductor(PRESENTACION)}
+              title="Video de presentación de Decadencia Studio"
+              loading="lazy"
+              allow="fullscreen; encrypted-media; picture-in-picture"
+            />
+          </Entrada>
         </section>
 
         {kits.map((kit) => (
