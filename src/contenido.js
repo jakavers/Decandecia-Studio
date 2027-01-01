@@ -39,6 +39,13 @@ export const SERVICIOS = [
     puntos: ['Código limpio y documentado', 'Anti-exploit incluido', 'Configuración de DataStore', 'Soporte post-entrega'],
   },
   {
+    imagen: 'tools',
+    nombre: 'Tools personalizadas para Roblox',
+    texto:
+      'Objetos que tus jugadores llevan en la mano: micrófonos, espadas, bebidas, accesorios de fiesta y lo que imagines. Con su modelo, sus animaciones y su script.',
+    puntos: ['Modelo 3D a tu estilo', 'Animaciones y efectos', 'Sonidos personalizados', 'Lista para tu servidor'],
+  },
+  {
     imagen: 'mapas',
     nombre: 'Diseño y construcción de mapas',
     texto: 'Discotecas, eventos y estudios de catálogo, o un mapa hecho desde cero con tu estilo y tus referencias.',
