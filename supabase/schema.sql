@@ -7,7 +7,7 @@ create table public.productos (
   id bigint generated always as identity primary key,
   nombre text not null check (trim(nombre) <> ''),
   categoria text not null check (categoria in
-    ('dj', 'baile', 'economia', 'efectos', 'admin', 'ui', 'discoteca', 'evento', 'estudio', 'kit')),
+    ('dj', 'baile', 'economia', 'efectos', 'admin', 'ui', 'tools', 'discoteca', 'evento', 'estudio', 'kit')),
   descripcion text not null default '',
   funciones text[] not null default '{}',
   precio numeric(10, 2) check (precio >= 0), -- USD; vacío = a cotizar

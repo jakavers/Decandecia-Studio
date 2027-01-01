@@ -21,6 +21,7 @@ export const SISTEMAS = {
   efectos: 'Efectos',
   admin: 'Admin',
   ui: 'Pantallas',
+  tools: 'Tools',
 }
 export const MAPAS = { discoteca: 'Discotecas', evento: 'Eventos', estudio: 'Estudios' }
 export const CATEGORIAS = { ...SISTEMAS, ...MAPAS, kit: 'Full Kit' }

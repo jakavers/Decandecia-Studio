@@ -1,5 +1,5 @@
 import {
-  Coins, Disc3, Headphones, MicVocal, MonitorPlay, Music2, Package, PartyPopper, ShieldCheck, Sparkles,
+  Coins, Disc3, Hammer, Headphones, MicVocal, MonitorPlay, Music2, Package, PartyPopper, ShieldCheck, Sparkles,
 } from 'lucide-react'
 
 export const ICONO_CATEGORIA = {
@@ -9,6 +9,7 @@ export const ICONO_CATEGORIA = {
   efectos: Sparkles,
   admin: ShieldCheck,
   ui: MonitorPlay,
+  tools: Hammer,
   discoteca: Disc3,
   evento: PartyPopper,
   estudio: MicVocal,
